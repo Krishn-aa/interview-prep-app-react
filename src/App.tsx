@@ -54,6 +54,9 @@ export default function App() {
             </div>
           ))}
         </nav>
+        <div className="buildinfo" title={`Built ${__BUILD_DATE__}`}>
+          v{__APP_VERSION__} · built {new Date(__BUILD_DATE__).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+        </div>
       </aside>
       <header className="topbar">
         <span className="logo sm"><Braces size={16} /></span><b>Prep Notes</b>

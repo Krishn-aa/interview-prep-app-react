@@ -229,3 +229,5 @@ kbd{font:600 .7rem ui-monospace,Menlo,Consolas,monospace;padding:2px 6px;border-
   .bottom .count{position:absolute;top:0;right:22%;font-style:normal;font-size:.62rem;font-weight:700;background:var(--warn);color:#000;padding:0 5px;border-radius:99px}
   .hero{flex-direction:column}
 }
+
+.buildinfo{margin-top:auto;font-size:.72rem;color:var(--mute);padding:10px 6px 0;border-top:1px solid var(--line)}
