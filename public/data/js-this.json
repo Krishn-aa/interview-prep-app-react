@@ -1,0 +1,108 @@
+{
+  "id": "js-this",
+  "title": "this, call, apply and bind",
+  "summary": [
+    "`this` is decided by how a function is called, except in arrow functions.",
+    "Order: `new`, then `call/apply/bind`, then `obj.method()`, then a plain call.",
+    "Arrow functions use `this` from where they were written."
+  ],
+  "points": [
+    {
+      "id": "p1",
+      "text": "`this` is set at **call time**, based on how the function is called. Where the function is written does not matter (except for arrows)."
+    },
+    {
+      "id": "p2",
+      "text": "Rule 1, **`new F()`**: `this` is the new object."
+    },
+    {
+      "id": "p3",
+      "text": "Rule 2, **explicit**: `f.call(obj, a, b)`, `f.apply(obj, [a, b])`, or `f.bind(obj)` set `this` to `obj`."
+    },
+    {
+      "id": "p4",
+      "text": "Rule 3, **method call** `obj.f()`: `this` is the object before the dot."
+    },
+    {
+      "id": "p5",
+      "text": "Rule 4, **plain call** `f()`: `this` is `undefined` in strict mode and modules, or the global object otherwise."
+    },
+    {
+      "id": "p6",
+      "text": "**Arrow functions** have no own `this`. They use the `this` of the surrounding code, and `call/apply/bind` cannot change it."
+    },
+    {
+      "id": "p7",
+      "text": "**Losing `this`**: `const g = obj.method; g()` is a plain call, so `this` is lost. The same happens when passing a method as a callback."
+    },
+    {
+      "id": "p8",
+      "text": "Fixes: `obj.method.bind(obj)`, an arrow wrapper `() => obj.method()`, or define the method as an arrow class field."
+    },
+    {
+      "id": "p9",
+      "text": "`bind` returns a **new** function with `this` locked in. Calling `.call` on a bound function cannot change `this`."
+    },
+    {
+      "id": "p10",
+      "text": "`call` takes arguments one by one, `apply` takes an array. `call` and `apply` run immediately, `bind` does not."
+    }
+  ],
+  "diagrams": [],
+  "puzzles": [
+    {
+      "id": "z1",
+      "title": "Losing this",
+      "code": "'use strict';\nconst obj = {\n  name: 'A',\n  hi() {\n    return this && this.name;\n  },\n};\nconst f = obj.hi;\nconsole.log(obj.hi(), f());",
+      "output": "A undefined",
+      "why": "`obj.hi()` has `obj` before the dot. `f()` is a plain call, so `this` is `undefined` in strict mode."
+    },
+    {
+      "id": "z2",
+      "title": "call, apply, bind",
+      "code": "'use strict';\nfunction who(g) {\n  return g + ' ' + this.name;\n}\nconst p = { name: 'P' };\nconsole.log(who.call(p, 'hi'), who.apply(p, ['yo']));\nconst b = who.bind(p);\nconsole.log(b('hey'), b.call({ name: 'Q' }, 'hey'));",
+      "output": "hi P yo P\nhey P hey P",
+      "why": "`call` and `apply` set `this` for one call. `bind` locks it, so the later `.call` with `Q` is ignored."
+    },
+    {
+      "id": "z3",
+      "title": "Arrow inside a method",
+      "code": "'use strict';\nconst team = {\n  name: 'T',\n  members: ['a', 'b'],\n  list() {\n    return this.members.map(m => m + '@' + this.name);\n  },\n  listBad() {\n    return this.members.map(function (m) {\n      return m + '@' + (this && this.name);\n    });\n  },\n};\nconsole.log(team.list(), team.listBad());",
+      "output": "[ 'a@T', 'b@T' ] [ 'a@undefined', 'b@undefined' ]",
+      "why": "The arrow keeps `this` from `list`. The regular callback is a plain call, so its `this` is `undefined`."
+    },
+    {
+      "id": "z4",
+      "title": "new",
+      "code": "function P(n) {\n  this.n = n;\n}\nconst x = new P('z');\nconsole.log(x.n, x instanceof P);",
+      "output": "z true",
+      "why": "`new` creates an object, sets `this` to it, and returns it."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "How is `this` determined?",
+      "a": "By how the function is called: `new`, `call/apply/bind`, method call, or plain call."
+    },
+    {
+      "q": "What is `this` in a plain function call in strict mode?",
+      "a": "`undefined`."
+    },
+    {
+      "q": "How do arrow functions handle `this`?",
+      "a": "They have none. They use the `this` of the enclosing scope, and it cannot be changed."
+    },
+    {
+      "q": "Why does passing `obj.method` as a callback break `this`?",
+      "a": "The method is called as a plain function, not as `obj.method()`, so `this` is lost. Use `bind` or an arrow."
+    },
+    {
+      "q": "Difference between `call`, `apply` and `bind`?",
+      "a": "`call` and `apply` invoke immediately, with arguments listed or in an array. `bind` returns a new function with `this` fixed."
+    },
+    {
+      "q": "What does `new` do?",
+      "a": "Creates a new object linked to `F.prototype`, runs `F` with `this` set to it, and returns it (unless `F` returns an object)."
+    }
+  ]
+}

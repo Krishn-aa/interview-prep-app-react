@@ -1,0 +1,150 @@
+{
+  "tracks": [
+    {
+      "id": "js",
+      "title": "JavaScript internals",
+      "icon": "braces",
+      "topics": [
+        {
+          "id": "js-variables",
+          "title": "var, let and const",
+          "file": "js-variables.json"
+        },
+        {
+          "id": "js-types",
+          "title": "Data types, coercion and references",
+          "file": "js-types.json"
+        },
+        {
+          "id": "js-hoisting",
+          "title": "Hoisting and the temporal dead zone",
+          "file": "js-hoisting.json"
+        },
+        {
+          "id": "js-functions",
+          "title": "Functions and arrow functions",
+          "file": "js-functions.json"
+        },
+        {
+          "id": "js-closures",
+          "title": "Scope and closures",
+          "file": "js-closures.json"
+        },
+        {
+          "id": "js-this",
+          "title": "this, call, apply and bind",
+          "file": "js-this.json"
+        },
+        {
+          "id": "js-prototypes",
+          "title": "Prototypes and inheritance",
+          "file": "js-prototypes.json"
+        },
+        {
+          "id": "js-event-loop",
+          "title": "Event loop, microtasks and timers",
+          "file": "js-event-loop.json"
+        }
+      ]
+    },
+    {
+      "id": "promises",
+      "title": "Promises and async",
+      "icon": "workflow",
+      "topics": [
+        {
+          "id": "pr-callbacks",
+          "title": "Callbacks and callback hell",
+          "soon": true
+        },
+        {
+          "id": "pr-basics",
+          "title": "Promises from scratch",
+          "soon": true
+        },
+        {
+          "id": "pr-combinators",
+          "title": "all, allSettled, race, any",
+          "soon": true
+        },
+        {
+          "id": "pr-async",
+          "title": "async/await and error handling",
+          "soon": true
+        }
+      ]
+    },
+    {
+      "id": "infra",
+      "title": "Docker, Redis, Kafka",
+      "icon": "server",
+      "topics": [
+        {
+          "id": "docker",
+          "title": "Docker: what and why",
+          "soon": true
+        },
+        {
+          "id": "redis",
+          "title": "Redis: caching and beyond",
+          "soon": true
+        },
+        {
+          "id": "kafka",
+          "title": "Kafka: streams and queues",
+          "soon": true
+        }
+      ]
+    },
+    {
+      "id": "sd",
+      "title": "System design",
+      "icon": "network",
+      "topics": [
+        {
+          "id": "sd-basics",
+          "title": "Scaling, load balancing, caching",
+          "soon": true
+        }
+      ]
+    },
+    {
+      "id": "java",
+      "title": "Java basics",
+      "icon": "coffee",
+      "topics": [
+        {
+          "id": "java-core",
+          "title": "Core Java interview questions",
+          "soon": true
+        }
+      ]
+    }
+  ],
+  "cheatsheets": [
+    {
+      "id": "js",
+      "title": "JavaScript",
+      "icon": "braces",
+      "file": "cheatsheet/js.json"
+    },
+    {
+      "id": "infra",
+      "title": "Docker, Redis, Kafka",
+      "icon": "server",
+      "soon": true
+    },
+    {
+      "id": "sd",
+      "title": "System design",
+      "icon": "network",
+      "soon": true
+    },
+    {
+      "id": "java",
+      "title": "Java",
+      "icon": "coffee",
+      "soon": true
+    }
+  ]
+}

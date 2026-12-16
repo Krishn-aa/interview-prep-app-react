@@ -1,0 +1,107 @@
+{
+  "id": "js-hoisting",
+  "title": "Hoisting and the temporal dead zone",
+  "summary": [
+    "Declarations are processed before any code runs, so some names work before their line.",
+    "Function declarations are fully hoisted. `var` is hoisted as `undefined`.",
+    "`let`, `const` and `class` exist but throw if touched before their line (TDZ)."
+  ],
+  "points": [
+    {
+      "id": "p1",
+      "text": "Before running code, the engine makes a **creation phase** pass over each scope and registers declarations. This is what people call hoisting. Code is not literally moved."
+    },
+    {
+      "id": "p2",
+      "text": "**Function declarations** are hoisted with their body, so you can call them before they appear."
+    },
+    {
+      "id": "p3",
+      "text": "`var` is hoisted and set to `undefined`. Only the declaration moves, not the assignment."
+    },
+    {
+      "id": "p4",
+      "text": "Function **expressions** and arrow functions assigned to `var` follow the `var` rule: calling early gives `TypeError: x is not a function`."
+    },
+    {
+      "id": "p5",
+      "text": "`let`, `const` and `class` are hoisted but **uninitialized** from the start of the block until the declaration. Using them in that gap throws `ReferenceError`. That gap is the **temporal dead zone**."
+    },
+    {
+      "id": "p6",
+      "text": "Even `typeof` throws inside the TDZ. `typeof` is only safe for names that were never declared."
+    },
+    {
+      "id": "p7",
+      "text": "If a function and a `var` share a name, the function is set first and the `var` assignment overwrites it when it runs."
+    },
+    {
+      "id": "p8",
+      "text": "A hoisted name inside an inner scope shadows the outer one for the whole scope, even before its line. That is why the outer value is hidden."
+    }
+  ],
+  "diagrams": [],
+  "puzzles": [
+    {
+      "id": "z1",
+      "title": "Function declaration",
+      "code": "console.log(add(2, 3));\nfunction add(a, b) {\n  return a + b;\n}",
+      "output": "5",
+      "why": "The whole function is hoisted, so calling early works."
+    },
+    {
+      "id": "z2",
+      "title": "Function expression",
+      "code": "try {\n  sub(5, 2);\n} catch (e) {\n  console.log(e.name + ': ' + e.message);\n}\nvar sub = function (a, b) {\n  return a - b;\n};",
+      "output": "TypeError: sub is not a function",
+      "why": "Only `var sub` is hoisted (as `undefined`). Calling `undefined` is a `TypeError`."
+    },
+    {
+      "id": "z3",
+      "title": "Shadowing by hoisting",
+      "code": "var v = 1;\nfunction f() {\n  console.log(v);\n  var v = 2;\n}\nf();",
+      "output": "undefined",
+      "why": "Inside `f`, `var v` is hoisted to the top of the function and shadows the outer `v`. It is `undefined` at that point."
+    },
+    {
+      "id": "z4",
+      "title": "TDZ in a block",
+      "code": "let z = 'outer';\n{\n  try {\n    console.log(z);\n  } catch (e) {\n    console.log(e.name);\n  }\n  let z = 'inner';\n}",
+      "output": "ReferenceError",
+      "why": "The inner `let z` is hoisted to the top of the block and is uninitialized, so it hides the outer `z` and throws."
+    },
+    {
+      "id": "z5",
+      "title": "Function vs var",
+      "code": "console.log(typeof foo);\nvar foo = 1;\nfunction foo() {}\nconsole.log(typeof foo);",
+      "output": "function\nnumber",
+      "why": "The function wins during creation, so `typeof foo` is `'function'`. After `foo = 1` runs, it is a number."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is hoisting?",
+      "a": "Declarations are registered at the start of their scope before the code runs, so names can be used earlier in some cases."
+    },
+    {
+      "q": "What happens if you call a function declaration before its definition?",
+      "a": "It works. Function declarations are hoisted with their body."
+    },
+    {
+      "q": "Why does calling `fn()` before `var fn = function(){}` fail?",
+      "a": "Only `var fn` is hoisted, as `undefined`. Calling it gives `TypeError: fn is not a function`."
+    },
+    {
+      "q": "What is the temporal dead zone?",
+      "a": "The time between entering a scope and the line where a `let` or `const` is declared. Accessing it throws `ReferenceError`."
+    },
+    {
+      "q": "Are `let` and `const` hoisted?",
+      "a": "Yes, but they are not initialized, so you cannot use them before the declaration."
+    },
+    {
+      "q": "What does `console.log(typeof foo); var foo = 1; function foo(){}` print?",
+      "a": "`function`. The function declaration is hoisted over the `var`."
+    }
+  ]
+}

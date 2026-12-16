@@ -1,0 +1,115 @@
+{
+  "id": "js-prototypes",
+  "title": "Prototypes and inheritance",
+  "summary": [
+    "Every object links to another object (its prototype). Missing properties are looked up along that chain.",
+    "Methods on the prototype are shared by all instances.",
+    "`class` is nicer syntax over the same prototype mechanism."
+  ],
+  "points": [
+    {
+      "id": "p1",
+      "text": "Every object has a hidden link to another object, its **prototype** (`Object.getPrototypeOf(obj)`, or `__proto__`)."
+    },
+    {
+      "id": "p2",
+      "text": "Looking up a property checks the object, then its prototype, then that one's prototype, until `null`. This is the **prototype chain**."
+    },
+    {
+      "id": "p3",
+      "text": "Functions have a `.prototype` property. With `new F()`, the new object's prototype is set to `F.prototype`."
+    },
+    {
+      "id": "p4",
+      "text": "Methods put on `F.prototype` are **shared**, not copied per instance. This saves memory."
+    },
+    {
+      "id": "p5",
+      "text": "Chain end: your object, then `Object.prototype`, then `null`. That is why every object has `toString`."
+    },
+    {
+      "id": "p6",
+      "text": "**Own vs inherited**: `Object.hasOwn(obj, k)` is true only for own properties. `k in obj` and `for...in` include inherited ones."
+    },
+    {
+      "id": "p7",
+      "text": "Assigning a property always writes on the object itself. It **shadows** the prototype's property, it does not change it."
+    },
+    {
+      "id": "p8",
+      "text": "`Object.create(proto)` makes an object whose prototype is `proto`."
+    },
+    {
+      "id": "p9",
+      "text": "`class` and `extends` are syntax over prototypes. `super.method()` calls the parent's method. `typeof class` is still `'function'`."
+    },
+    {
+      "id": "p10",
+      "text": "Careful with mutable values on a prototype, like an array. All instances share the same one."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "src": "diagrams/prototype-chain.svg",
+      "caption": "The chain for `d = new Dog('Rex')`. Lookup walks up until a match or null.",
+      "after": "p2"
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "z1",
+      "title": "Constructor and prototype",
+      "code": "function Dog(n) {\n  this.n = n;\n}\nDog.prototype.bark = function () {\n  return this.n + ' woof';\n};\nconst d = new Dog('Rex');\nconsole.log(d.bark(), d.hasOwnProperty('bark'), 'bark' in d);\nconsole.log(Object.getPrototypeOf(d) === Dog.prototype, Dog.prototype.constructor === Dog);",
+      "output": "Rex woof false true\ntrue true",
+      "why": "`bark` lives on `Dog.prototype`, so it is inherited, not own. `in` sees it, `hasOwnProperty` does not."
+    },
+    {
+      "id": "z2",
+      "title": "Object.create and for...in",
+      "code": "const a = { x: 1 };\nconst b = Object.create(a);\nb.y = 2;\nconsole.log(b.x, b.y, Object.keys(b));\nfor (const k in b) console.log(k);",
+      "output": "1 2 [ 'y' ]\ny\nx",
+      "why": "`b.x` comes from `a`. `Object.keys` lists own keys only, while `for...in` also walks the chain."
+    },
+    {
+      "id": "z3",
+      "title": "class and extends",
+      "code": "class A {\n  hi() {\n    return 'A';\n  }\n}\nclass B extends A {\n  hi() {\n    return super.hi() + 'B';\n  }\n}\nconsole.log(new B().hi(), typeof A, Object.getPrototypeOf(B) === A);",
+      "output": "AB function true",
+      "why": "Classes are functions. `extends` links `B.prototype` to `A.prototype` and `B` to `A`."
+    },
+    {
+      "id": "z4",
+      "title": "Shared mutable prototype value",
+      "code": "function C() {}\nC.prototype.list = [];\nconst c1 = new C();\nconst c2 = new C();\nc1.list.push(1);\nconsole.log(c2.list, c1.list === c2.list);",
+      "output": "[ 1 ] true",
+      "why": "There is one array on the prototype. Pushing through `c1` changes what `c2` sees. Create arrays in the constructor instead."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is the prototype chain?",
+      "a": "The linked list of objects the engine searches when a property is not found on the object itself, ending at `null`."
+    },
+    {
+      "q": "What does `new F()` do with prototypes?",
+      "a": "Creates an object whose prototype is `F.prototype`, then runs `F` with `this` set to it."
+    },
+    {
+      "q": "Difference between `__proto__` and `prototype`?",
+      "a": "`__proto__` is an object's actual link to its prototype. `prototype` is a property of constructor functions, used as that link for instances."
+    },
+    {
+      "q": "How do you check for an own property?",
+      "a": "`Object.hasOwn(obj, key)` (or `obj.hasOwnProperty(key)`). `in` also includes inherited ones."
+    },
+    {
+      "q": "Is `class` a new inheritance model?",
+      "a": "No. It is syntax over prototypes. `typeof` a class is `'function'`."
+    },
+    {
+      "q": "What happens when you assign to an inherited property?",
+      "a": "A new own property is created on the object, shadowing the inherited one. The prototype is unchanged."
+    }
+  ]
+}

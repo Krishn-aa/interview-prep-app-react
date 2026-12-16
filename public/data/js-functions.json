@@ -1,0 +1,104 @@
+{
+  "id": "js-functions",
+  "title": "Functions and arrow functions",
+  "summary": [
+    "Functions are values: store them, pass them, return them.",
+    "Arrow functions have no own `this`, `arguments` or `new`.",
+    "Higher-order functions (`map`, `filter`, `reduce`) take or return functions."
+  ],
+  "points": [
+    {
+      "id": "p1",
+      "text": "Functions are **first-class**: you can store them in variables, pass them as arguments and return them from other functions."
+    },
+    {
+      "id": "p2",
+      "text": "Three forms: a **declaration** (`function f(){}`, hoisted), an **expression** (`const f = function(){}`, not usable before its line) and an **arrow** (`const f = () => {}`)."
+    },
+    {
+      "id": "p3",
+      "text": "A **callback** is a function passed to another function to be called later. A **higher-order function** takes or returns a function."
+    },
+    {
+      "id": "p4",
+      "text": "**Arrow functions** have no own `this`, no `arguments` object and cannot be used with `new`. They take `this` from the surrounding code."
+    },
+    {
+      "id": "p5",
+      "text": "Default parameters (`b = a * 2`) are evaluated at call time. Rest (`...args`) collects extra arguments into a real array. Spread (`...arr`) expands one."
+    },
+    {
+      "id": "p6",
+      "text": "An **IIFE** `(function(){ ... })()` runs immediately and creates a private scope. It was the pre-ES6 way to avoid globals."
+    },
+    {
+      "id": "p7",
+      "text": "A **pure function** returns the same output for the same input and has no side effects. These are easy to test and reason about."
+    },
+    {
+      "id": "p8",
+      "text": "`return` followed by a newline returns `undefined`. Automatic semicolon insertion adds a `;`. Start the returned value on the same line."
+    },
+    {
+      "id": "p9",
+      "text": "Functions are objects, so they can hold properties. Each function has `.name` and `.length` (the number of declared parameters)."
+    }
+  ],
+  "diagrams": [],
+  "puzzles": [
+    {
+      "id": "z1",
+      "title": "map with parseInt",
+      "code": "console.log(['1', '2', '3'].map(parseInt));",
+      "output": "[ 1, NaN, NaN ]",
+      "why": "`map` passes `(value, index)`. So it runs `parseInt('1', 0)`, `parseInt('2', 1)`, `parseInt('3', 2)`. Radix 1 and 2 cannot parse those digits, so you get `NaN`."
+    },
+    {
+      "id": "z2",
+      "title": "Automatic semicolon",
+      "code": "function a() {\n  return\n  { x: 1 };\n}\nconsole.log(a());",
+      "output": "undefined",
+      "why": "A `;` is inserted after `return`, so the object is never returned."
+    },
+    {
+      "id": "z3",
+      "title": "Default and rest",
+      "code": "function f(a, b = a * 2, ...rest) {\n  return [a, b, rest.length];\n}\nconsole.log(f(1), f(1, 5, 7, 8));",
+      "output": "[ 1, 2, 0 ] [ 1, 5, 2 ]",
+      "why": "`b` defaults to `a * 2` when not passed. `rest` holds the extra arguments."
+    },
+    {
+      "id": "z4",
+      "title": "filter, map, reduce",
+      "code": "console.log(\n  [1, 2, 3, 4].reduce((sum, n) => sum + n, 0),\n  [1, 2, 3].filter(n => n % 2).map(n => n * 10)\n);",
+      "output": "10 [ 10, 30 ]",
+      "why": "`reduce` folds the array into one value. `filter` keeps odd numbers, then `map` multiplies them."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What does first-class function mean?",
+      "a": "Functions are values like any other: they can be assigned, passed and returned."
+    },
+    {
+      "q": "Difference between a function declaration and an expression?",
+      "a": "Declarations are hoisted with their body. Expressions are only available after the line runs."
+    },
+    {
+      "q": "How do arrow functions differ from regular functions?",
+      "a": "No own `this`, no `arguments`, no `new`, and a shorter syntax."
+    },
+    {
+      "q": "What is a higher-order function?",
+      "a": "A function that takes a function as an argument or returns one, for example `map`."
+    },
+    {
+      "q": "Why does `['1','2','3'].map(parseInt)` give `[1, NaN, NaN]`?",
+      "a": "`map` passes the index as the second argument, which `parseInt` uses as the radix."
+    },
+    {
+      "q": "What does `return` on its own line followed by a value do?",
+      "a": "Returns `undefined`, because a semicolon is inserted after `return`."
+    }
+  ]
+}

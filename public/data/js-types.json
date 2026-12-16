@@ -1,0 +1,111 @@
+{
+  "id": "js-types",
+  "title": "Data types, coercion and references",
+  "summary": [
+    "7 primitives (copied by value). Everything else is an object (copied by reference).",
+    "Use `===`. `==` converts types and gives surprising results.",
+    "Objects passed to functions share the same reference: mutation is visible, reassignment is not."
+  ],
+  "points": [
+    {
+      "id": "p1",
+      "text": "7 primitive types: `string`, `number`, `bigint`, `boolean`, `undefined`, `null`, `symbol`. Everything else is an **object** (arrays, functions, dates, maps)."
+    },
+    {
+      "id": "p2",
+      "text": "Primitives are immutable and copied **by value**. Objects are copied **by reference**: two variables can point to the same object."
+    },
+    {
+      "id": "p3",
+      "text": "`typeof null` is `'object'`. This is an old bug that was never fixed. Use `Array.isArray(x)` to detect arrays, since `typeof []` is also `'object'`."
+    },
+    {
+      "id": "p4",
+      "text": "`undefined` means a value was never assigned. `null` means empty on purpose."
+    },
+    {
+      "id": "p5",
+      "text": "`number` is a 64-bit float, so `0.1 + 0.2 !== 0.3`. `NaN` is not equal to itself. Use `Number.isNaN(x)`."
+    },
+    {
+      "id": "p6",
+      "text": "`===` compares without converting types. `==` converts first (`'1' == 1` is true). Use `===`, except `x == null` as a shortcut for null or undefined."
+    },
+    {
+      "id": "p7",
+      "text": "Falsy values: `false`, `0`, `-0`, `0n`, `''`, `null`, `undefined`, `NaN`. Everything else is truthy, including `'0'`, `[]` and `{}`."
+    },
+    {
+      "id": "p8",
+      "text": "`+` concatenates if either side is a string. `-`, `*` and `/` convert both sides to numbers."
+    },
+    {
+      "id": "p9",
+      "text": "Function arguments are **passed by sharing**: the reference is copied. Mutating the object is visible outside, reassigning the parameter is not."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "src": "diagrams/value-vs-reference.svg",
+      "caption": "Primitives copy the value. Objects copy the reference, so both names point to one object.",
+      "after": "p2"
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "z1",
+      "title": "typeof quirks",
+      "code": "console.log(typeof null, typeof undefined, typeof [], typeof function () {}, typeof NaN);",
+      "output": "object undefined object function number",
+      "why": "`null` is reported as `'object'` (historic bug). Arrays are objects. Functions are objects with their own `typeof`. `NaN` is a number."
+    },
+    {
+      "id": "z2",
+      "title": "Floating point and NaN",
+      "code": "console.log(0.1 + 0.2 === 0.3, 0.1 + 0.2, NaN === NaN, Number.isNaN(NaN));",
+      "output": "false 0.30000000000000004 false true",
+      "why": "Binary floats cannot store 0.1 exactly. `NaN` is the only value not equal to itself."
+    },
+    {
+      "id": "z3",
+      "title": "Coercion",
+      "code": "console.log(1 + '2', '3' - 1, [] + [], [] == false, null == undefined, null === undefined);",
+      "output": "12 2  true true false",
+      "why": "`+` with a string concatenates, `-` converts to number. `[] + []` is `''` (both become empty strings). `[] == false` becomes `'' == 0`, which is true. `null == undefined` is true but they are not strictly equal."
+    },
+    {
+      "id": "z4",
+      "title": "Reference vs value",
+      "code": "const a = { n: 1 };\nconst b = a;\nb.n = 2;\nfunction change(o) {\n  o.n = 3;\n  o = { n: 4 };\n}\nchange(a);\nconsole.log(a.n, b.n, a === b);",
+      "output": "3 3 true",
+      "why": "`a` and `b` are the same object. `o.n = 3` mutates it. `o = { n: 4 }` only repoints the local parameter, so the outside object is unchanged."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Name the primitive types.",
+      "a": "string, number, bigint, boolean, undefined, null, symbol."
+    },
+    {
+      "q": "Why is `typeof null` `'object'`?",
+      "a": "A bug from the first version of JS that was kept for backward compatibility. Check `x === null` explicitly."
+    },
+    {
+      "q": "Why is `0.1 + 0.2 !== 0.3`?",
+      "a": "Numbers are 64-bit binary floats and cannot represent 0.1 or 0.2 exactly. Compare with a tolerance or work in integers."
+    },
+    {
+      "q": "What is the difference between `==` and `===`?",
+      "a": "`==` converts types before comparing, `===` does not. Prefer `===`."
+    },
+    {
+      "q": "What is printed by `[] == false`?",
+      "a": "`true`. `[]` becomes `''`, then `0`, and `false` becomes `0`."
+    },
+    {
+      "q": "If you pass an object to a function and reassign the parameter, does the caller see it?",
+      "a": "No. The reference was copied. Mutating the object is visible, reassigning the parameter is not."
+    }
+  ]
+}

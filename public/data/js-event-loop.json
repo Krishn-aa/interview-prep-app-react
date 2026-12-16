@@ -1,0 +1,128 @@
+{
+  "id": "js-event-loop",
+  "title": "Event loop, microtasks and timers",
+  "points": [
+    {
+      "id": "p1",
+      "text": "JS is single-threaded: one call stack, runs one thing at a time."
+    },
+    {
+      "id": "p2",
+      "text": "Async work (timers, network, I/O) is handled by the host (browser or Node), not the JS engine."
+    },
+    {
+      "id": "p3",
+      "text": "When async work finishes, its callback is queued. The event loop moves a callback onto the stack only when the stack is empty."
+    },
+    {
+      "id": "p4",
+      "text": "Two queues: **macrotasks** (`setTimeout`, `setInterval`, I/O, UI events) and **microtasks** (`Promise.then/catch/finally`, `queueMicrotask`, `await` continuations)."
+    },
+    {
+      "id": "p5",
+      "text": "Order: run sync code, then drain ALL microtasks, then take ONE macrotask, then drain microtasks again, repeat."
+    },
+    {
+      "id": "p6",
+      "text": "So a resolved promise `.then` always runs before a `setTimeout(fn, 0)`."
+    },
+    {
+      "id": "p7",
+      "text": "Microtasks queued by microtasks also run before the next macrotask. An endless microtask chain starves timers and rendering."
+    },
+    {
+      "id": "p8",
+      "text": "`setTimeout(fn, 0)` does not mean \"now\". It means \"no sooner than 0ms, after the stack and microtasks are clear\" (browsers clamp nested timers to about 4ms)."
+    },
+    {
+      "id": "p9",
+      "text": "A timer delay is a minimum, not a guarantee. A busy stack delays it."
+    },
+    {
+      "id": "p10",
+      "text": "`var` in a loop shares one binding, `let` makes a new binding per iteration. This is why closures in loops differ."
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "z1",
+      "title": "Sync vs timer vs promise",
+      "code": "console.log('1');\nsetTimeout(() => console.log('2'), 0);\nPromise.resolve().then(() => console.log('3'));\nconsole.log('4');",
+      "output": "1\n4\n3\n2",
+      "why": "Sync code first (`1`, `4`). Then the microtask (`3`). The timer is a macrotask so it runs last (`2`)."
+    },
+    {
+      "id": "z2",
+      "title": "Microtask order",
+      "code": "setTimeout(() => console.log('timeout'), 0);\nPromise.resolve().then(() => console.log('promise 1'))\n  .then(() => console.log('promise 2'));\nqueueMicrotask(() => console.log('microtask'));\nconsole.log('sync');",
+      "output": "sync\npromise 1\nmicrotask\npromise 2\ntimeout",
+      "why": "Sync first. Then microtasks in the order queued: `promise 1`, then `microtask`. `promise 2` is queued only after `promise 1` finishes, so it goes after `microtask`. The timer runs last."
+    },
+    {
+      "id": "z3",
+      "title": "var vs let in a loop",
+      "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}\nfor (let j = 0; j < 3; j++) {\n  setTimeout(() => console.log(j), 0);\n}",
+      "output": "3\n3\n3\n0\n1\n2",
+      "why": "`var i` is one shared variable and is `3` by the time the timers fire. `let j` is a fresh binding per iteration, so each callback sees its own value."
+    },
+    {
+      "id": "z4",
+      "title": "async/await ordering",
+      "code": "async function a() {\n  console.log('a start');\n  await b();\n  console.log('a end');\n}\nasync function b() { console.log('b'); }\nconsole.log('start');\na();\nconsole.log('end');",
+      "output": "start\na start\nb\nend\na end",
+      "why": "An async function runs synchronously until the first `await`. `b()` runs right away and prints `b`. The code after `await` is a microtask, so `end` prints before `a end`."
+    },
+    {
+      "id": "z5",
+      "title": "Microtasks between timers",
+      "code": "setTimeout(() => console.log('t1'), 0);\nsetTimeout(() => {\n  console.log('t2');\n  Promise.resolve().then(() => console.log('p inside t2'));\n}, 0);\nsetTimeout(() => console.log('t3'), 0);",
+      "output": "t1\nt2\np inside t2\nt3",
+      "why": "After each macrotask the microtask queue is drained. So the promise inside `t2` runs before `t3`."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Why does `Promise.resolve().then(f)` run before `setTimeout(g, 0)`?",
+      "a": "`.then` is a **microtask**, timers are **macrotasks**. All microtasks are drained after the current code, before the next macrotask."
+    },
+    {
+      "q": "State the event loop order in one line.",
+      "a": "Run sync code, drain all microtasks, run one macrotask, drain microtasks, repeat."
+    },
+    {
+      "q": "When does the code after `await` run?",
+      "a": "As a microtask, after the current synchronous code finishes. Not immediately."
+    },
+    {
+      "q": "Who handles the 1000ms wait in `setTimeout(f, 1000)`?",
+      "a": "The host (browser Web APIs or Node libuv), not the JS engine. The engine only runs `f` when the stack is empty."
+    },
+    {
+      "q": "Why does a `var` loop with `setTimeout` print the same number?",
+      "a": "One shared `var` binding. The callbacks run after the loop ends, when it holds the final value. `let` gives one binding per iteration."
+    },
+    {
+      "q": "Can a `setTimeout(fn, 0)` fire late?",
+      "a": "Yes. The delay is a minimum. Long sync code or endless microtasks delay it."
+    }
+  ],
+  "summary": [
+    "JS has one call stack and runs one thing at a time.",
+    "Timers and network wait in the host (browser or Node), then queue a callback.",
+    "After sync code: drain ALL microtasks (promises), then run ONE macrotask (timer), repeat."
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "src": "diagrams/event-loop-overview.svg",
+      "caption": "The big picture: stack, host APIs, two queues and the event loop.",
+      "after": "p3"
+    },
+    {
+      "id": "d2",
+      "src": "diagrams/event-loop-order.svg",
+      "caption": "The order of one loop turn. Memorize this for output questions.",
+      "after": "p5"
+    }
+  ]
+}

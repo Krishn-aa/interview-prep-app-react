@@ -1,0 +1,107 @@
+{
+  "id": "js-closures",
+  "title": "Scope and closures",
+  "summary": [
+    "Scope decides where a variable can be seen. It is fixed by where the code is written (lexical).",
+    "A closure is a function that keeps access to the variables around where it was created.",
+    "Closures capture variables, not copies of their values."
+  ],
+  "points": [
+    {
+      "id": "p1",
+      "text": "**Scope** is the region where a variable is visible: global, function or block."
+    },
+    {
+      "id": "p2",
+      "text": "JS uses **lexical scope**: what a function can see is decided by where it is written, not where it is called."
+    },
+    {
+      "id": "p3",
+      "text": "Looking up a name walks the **scope chain**: current scope, then the outer scope, and so on up to global. The first match wins (shadowing)."
+    },
+    {
+      "id": "p4",
+      "text": "A **closure** is a function plus the variables of the scope it was created in. Those variables stay alive after the outer function has returned."
+    },
+    {
+      "id": "p5",
+      "text": "Closures capture the **variable**, not a copy of its value. If the variable changes later, the closure sees the new value."
+    },
+    {
+      "id": "p6",
+      "text": "Uses: private state (counters, modules), function factories, `once`, memoization, debounce and event handlers."
+    },
+    {
+      "id": "p7",
+      "text": "Classic trap: `var` in a loop with `setTimeout`. All callbacks share one `i`. Fix with `let` or an IIFE."
+    },
+    {
+      "id": "p8",
+      "text": "Memory: anything a closure references cannot be garbage collected while the closure is alive. Large captured objects can leak."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "d1",
+      "src": "diagrams/scope-chain.svg",
+      "caption": "Name lookup goes outward through the scope chain and stops at the first match.",
+      "after": "p3"
+    }
+  ],
+  "puzzles": [
+    {
+      "id": "z1",
+      "title": "Private counter",
+      "code": "function counter() {\n  let c = 0;\n  return () => ++c;\n}\nconst a = counter();\nconst b = counter();\nconsole.log(a(), a(), b());",
+      "output": "1 2 1",
+      "why": "Each call to `counter()` creates a new `c`. `a` and `b` each close over their own."
+    },
+    {
+      "id": "z2",
+      "title": "var loop and the fix",
+      "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log('var', i), 0);\n}\nfor (var j = 0; j < 3; j++) {\n  (function (k) {\n    setTimeout(() => console.log('iife', k), 0);\n  })(j);\n}",
+      "output": "var 3\nvar 3\nvar 3\niife 0\niife 1\niife 2",
+      "why": "The first loop shares one `i` that is `3` when the timers run. The IIFE passes `j` as an argument, so each callback has its own `k`."
+    },
+    {
+      "id": "z3",
+      "title": "Lexical scope",
+      "code": "const x = 'global';\nfunction outer() {\n  const x = 'outer';\n  return inner;\n}\nfunction inner() {\n  return x;\n}\nconsole.log(outer()());",
+      "output": "global",
+      "why": "`inner` was written in the global scope, so it sees the global `x`. Where it is called does not matter."
+    },
+    {
+      "id": "z4",
+      "title": "Captured variable, not value",
+      "code": "let n = 1;\nconst show = () => n;\nn = 2;\nconsole.log(show());",
+      "output": "2",
+      "why": "The closure reads `n` when it runs, and `n` is now `2`."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is a closure?",
+      "a": "A function bundled with references to the variables of the scope where it was created."
+    },
+    {
+      "q": "What is lexical scope?",
+      "a": "Scope is determined by where code is written in the source, not by the call site."
+    },
+    {
+      "q": "Give two real uses of closures.",
+      "a": "Private state such as counters or modules, and function factories like `debounce` or `once`."
+    },
+    {
+      "q": "Why does a `var` loop with `setTimeout` print the same value?",
+      "a": "All callbacks close over one shared `var i`, which is at its final value when they run."
+    },
+    {
+      "q": "Do closures copy values?",
+      "a": "No. They keep a live reference to the variable."
+    },
+    {
+      "q": "Can closures cause memory leaks?",
+      "a": "Yes, if a long-lived closure holds a reference to a large object that is no longer needed."
+    }
+  ]
+}

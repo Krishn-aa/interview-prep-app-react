@@ -1,0 +1,1406 @@
+{
+ "id": "js",
+ "title": "JavaScript",
+ "sections": [
+  {
+   "id": "vars",
+   "title": "Variables and scope",
+   "icon": "box",
+   "cards": [
+    {
+     "id": "vars-var-let-const",
+     "title": "var, let, const",
+     "kind": "concept",
+     "bullets": [
+      "`var`: function-scoped, hoisted as `undefined`, can be redeclared.",
+      "`let` / `const`: block-scoped, hoisted but in the TDZ until declared.",
+      "`const` fixes the binding, not the value. Default to `const`."
+     ],
+     "code": "if (true) {\n  var a = 1;\n  let b = 2;\n  const c = 3;\n}\nconsole.log(typeof a, typeof b, typeof c);",
+     "output": "number undefined undefined",
+     "gotcha": "A `const` object or array can still be mutated.",
+     "note": "js-variables"
+    },
+    {
+     "id": "vars-temporal-dead-zone-tdz",
+     "title": "Temporal dead zone (TDZ)",
+     "kind": "concept",
+     "bullets": [
+      "From the start of the block until the declaration line, `let`, `const` and `class` cannot be touched.",
+      "Access throws `ReferenceError`, not `undefined`."
+     ],
+     "code": "try {\n  console.log(x);\n} catch (e) {\n  console.log(e.name);\n}\nlet x = 1;",
+     "output": "ReferenceError",
+     "gotcha": "`typeof x` also throws inside the TDZ.",
+     "note": "js-hoisting"
+    },
+    {
+     "id": "vars-hoisting",
+     "title": "Hoisting",
+     "kind": "concept",
+     "bullets": [
+      "Function declarations: hoisted with their body.",
+      "`var`: name hoisted, value is `undefined` until the assignment runs.",
+      "Function expressions and arrows follow their variable: `var` gives `undefined`, `let`/`const` gives TDZ."
+     ],
+     "code": "console.log(typeof f, typeof g);\nfunction f() {}\nvar g = function () {};",
+     "output": "function undefined",
+     "gotcha": "Calling `g()` before its line is `TypeError: g is not a function`.",
+     "note": "js-hoisting"
+    },
+    {
+     "id": "vars-scope-chain-and-shadowing",
+     "title": "Scope chain and shadowing",
+     "kind": "concept",
+     "bullets": [
+      "Lookup goes inner to outer, first match wins.",
+      "An inner variable with the same name shadows the outer one."
+     ],
+     "code": "let x = 'global';\nfunction f() {\n  let x = 'local';\n  {\n    let x = 'block';\n    console.log(x);\n  }\n  console.log(x);\n}\nf();\nconsole.log(x);",
+     "output": "block\nlocal\nglobal",
+     "note": "js-closures"
+    },
+    {
+     "id": "vars-lexical-scope",
+     "title": "Lexical scope",
+     "kind": "concept",
+     "bullets": [
+      "Scope is fixed by where code is written, not where it is called."
+     ],
+     "code": "const n = 'global';\nfunction show() {\n  return n;\n}\nfunction run() {\n  const n = 'run';\n  return show();\n}\nconsole.log(run());",
+     "output": "global",
+     "gotcha": "Not to be confused with `this`, which IS decided by the call site.",
+     "note": "js-closures"
+    },
+    {
+     "id": "vars-implicit-globals-and-strict-mode",
+     "title": "Implicit globals and strict mode",
+     "kind": "concept",
+     "bullets": [
+      "Assigning to an undeclared name in sloppy mode creates a global.",
+      "`'use strict'` (and ES modules, classes) turn that into a `ReferenceError`.",
+      "In browser scripts, top-level `var` and functions become `window` properties. `let` and `const` do not."
+     ],
+     "code": "function f() {\n  'use strict';\n  try {\n    undeclared = 1;\n  } catch (e) {\n    console.log(e.name);\n  }\n}\nf();",
+     "output": "ReferenceError"
+    },
+    {
+     "id": "vars-loop-bindings-var-vs-let",
+     "title": "Loop bindings: var vs let",
+     "kind": "concept",
+     "bullets": [
+      "`var` has one binding shared by every iteration.",
+      "`let` creates a fresh binding per iteration, so closures capture each value."
+     ],
+     "code": "const a = [], b = [];\nfor (var i = 0; i < 3; i++) a.push(() => i);\nfor (let j = 0; j < 3; j++) b.push(() => j);\nconsole.log(a.map(f => f()), b.map(f => f()));",
+     "output": "[ 3, 3, 3 ] [ 0, 1, 2 ]",
+     "note": "js-closures"
+    },
+    {
+     "id": "vars-object-freeze-is-shallow",
+     "title": "Object.freeze is shallow",
+     "kind": "concept",
+     "bullets": [
+      "`freeze` blocks add, delete and change on that object only.",
+      "Nested objects stay mutable. Use a recursive freeze or `structuredClone` copies."
+     ],
+     "code": "const o = Object.freeze({ a: 1, n: { b: 1 } });\no.a = 2;\no.n.b = 2;\nconsole.log(o.a, o.n.b, Object.isFrozen(o));",
+     "output": "1 2 true",
+     "gotcha": "Writes to a frozen object fail silently in sloppy mode and throw in strict mode."
+    }
+   ]
+  },
+  {
+   "id": "types",
+   "title": "Types and coercion",
+   "icon": "binary",
+   "cards": [
+    {
+     "id": "types-primitives-vs-objects",
+     "title": "Primitives vs objects",
+     "kind": "concept",
+     "bullets": [
+      "7 primitives: string, number, bigint, boolean, undefined, null, symbol. Everything else is an object.",
+      "Primitives are immutable and copied by value. Objects are copied by reference.",
+      "Primitives borrow methods through temporary wrapper objects."
+     ],
+     "code": "let a = 'x';\na.toUpperCase();\nconsole.log(a, typeof new String('x'), typeof String(1));",
+     "output": "x object string",
+     "gotcha": "`new String('x')` is an object, so `new String('a') === new String('a')` is false.",
+     "note": "js-types"
+    },
+    {
+     "id": "types-typeof-quirks",
+     "title": "typeof quirks",
+     "kind": "concept",
+     "bullets": [
+      "`typeof null` is `\"object\"` (historic bug).",
+      "Arrays are objects: use `Array.isArray`.",
+      "`typeof NaN` is `\"number\"`. Functions give `\"function\"`."
+     ],
+     "code": "console.log(typeof null, typeof undefined, typeof [], typeof function () {}, typeof NaN);",
+     "output": "object undefined object function number",
+     "note": "js-types"
+    },
+    {
+     "id": "types-null-vs-undefined",
+     "title": "null vs undefined",
+     "kind": "concept",
+     "bullets": [
+      "`undefined`: declared but never assigned (or missing property or argument).",
+      "`null`: empty on purpose.",
+      "`x == null` is true for both and only both."
+     ],
+     "code": "let u;\nconsole.log(u, null, u == null, u === null, Number(null), Number(undefined));",
+     "output": "undefined null true false 0 NaN",
+     "gotcha": "`null >= 0` is true but `null > 0` and `null == 0` are false."
+    },
+    {
+     "id": "types-vs",
+     "title": "== vs ===",
+     "kind": "puzzle",
+     "bullets": [
+      "`===` never converts types. `==` converts using the abstract equality rules.",
+      "Use `===`. The one useful `==` is `x == null`."
+     ],
+     "code": "console.log(1 == '1', 0 == false, '' == 0, null == 0, null >= 0, undefined == null, NaN == NaN, [1] == 1);",
+     "output": "true true true false true true false true",
+     "why": "`'1'`, `false`, `''` and `[1]` all convert to numbers. `null == 0` is false because `null` only loosely equals `undefined`, but `>=` converts `null` to `0`.",
+     "gotcha": "`NaN` is not equal to anything, even itself. Use `Number.isNaN` or `Object.is`."
+    },
+    {
+     "id": "types-falsy-and-truthy",
+     "title": "Falsy and truthy",
+     "kind": "concept",
+     "bullets": [
+      "Falsy: `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined`, `NaN`.",
+      "Everything else is truthy."
+     ],
+     "code": "console.log([0, '', null, undefined, NaN, '0', [], {}].map(Boolean));",
+     "output": "[\n  false, false,\n  false, false,\n  false, true,\n  true,  true\n]",
+     "gotcha": "`'0'`, `'false'`, `[]` and `{}` are all truthy."
+    },
+    {
+     "id": "types-and-implicit-coercion",
+     "title": "+ and implicit coercion",
+     "kind": "puzzle",
+     "bullets": [
+      "`+` concatenates if either side is a string (after converting objects to primitives).",
+      "`-`, `*`, `/` always convert to numbers.",
+      "Unary `+x` converts to number."
+     ],
+     "code": "console.log(1 + '2', '3' - 1, '3' * '4', true + 1, [] + {}, [1, 2] + [3], +'', +'abc', 1 + null, 1 + undefined);",
+     "output": "12 2 12 2 [object Object] 1,23 0 NaN 1 NaN",
+     "why": "`[] + {}` becomes `'' + '[object Object]'`. `1 + null` is `1 + 0`. `1 + undefined` is `1 + NaN`.",
+     "note": "js-types"
+    },
+    {
+     "id": "types-floating-point",
+     "title": "Floating point",
+     "kind": "concept",
+     "bullets": [
+      "Numbers are 64-bit floats, so `0.1 + 0.2 !== 0.3`.",
+      "Compare with a tolerance (`Number.EPSILON`) or use integers (cents).",
+      "Safe integers stop at `Number.MAX_SAFE_INTEGER` (2^53 - 1). Use `BigInt` above that."
+     ],
+     "code": "console.log(0.1 + 0.2, 0.1 + 0.2 === 0.3, Math.abs(0.1 + 0.2 - 0.3) < Number.EPSILON, (1.005).toFixed(2), Number.MAX_SAFE_INTEGER + 2);",
+     "output": "0.30000000000000004 false true 1.00 9007199254740992",
+     "gotcha": "`toFixed` returns a string and rounds the binary value, not the decimal you typed."
+    },
+    {
+     "id": "types-nan-parseint-number",
+     "title": "NaN, parseInt, Number",
+     "kind": "concept",
+     "bullets": [
+      "`isNaN(x)` coerces first. `Number.isNaN(x)` is true only for `NaN`.",
+      "`parseInt` reads a leading number and stops. `Number` needs the whole string.",
+      "`Number('')` and `Number(' ')` are `0`."
+     ],
+     "code": "console.log(isNaN('abc'), Number.isNaN('abc'), parseInt('12px'), Number('12px'), parseInt('0x1f'), Number(''), Number(' 5 '));",
+     "output": "true false 12 NaN 31 0 5"
+    },
+    {
+     "id": "types-object-is",
+     "title": "Object.is",
+     "kind": "concept",
+     "bullets": [
+      "Like `===` but `NaN` equals `NaN`, and `+0` differs from `-0`.",
+      "Used by React for state comparisons."
+     ],
+     "code": "console.log(Object.is(NaN, NaN), NaN === NaN, Object.is(0, -0), 0 === -0);",
+     "output": "true false false true"
+    },
+    {
+     "id": "types-copying-shallow-vs-deep",
+     "title": "Copying: shallow vs deep",
+     "kind": "concept",
+     "bullets": [
+      "Spread `{...o}`, `Object.assign` and `slice()` copy one level.",
+      "`structuredClone(x)` deep copies (no functions, no DOM nodes).",
+      "`JSON.parse(JSON.stringify(x))` loses `undefined`, functions, dates and more."
+     ],
+     "code": "const a = { n: { x: 1 } };\nconst s = { ...a };\nconst d = structuredClone(a);\ns.n.x = 2;\nconsole.log(a.n.x, d.n.x, a === s);",
+     "output": "2 1 false",
+     "note": "js-types"
+    },
+    {
+     "id": "types-vs-and",
+     "title": "?? vs || and ?.",
+     "kind": "concept",
+     "bullets": [
+      "`a || b` uses `b` for any falsy `a`. `a ?? b` only for `null` or `undefined`.",
+      "`a?.b` and `a?.()` return `undefined` instead of throwing when `a` is nullish."
+     ],
+     "code": "const cfg = { port: 0, name: '' };\nconsole.log([cfg.port || 3000, cfg.port ?? 3000, cfg.name || 'x', cfg.name ?? 'x', cfg.a?.b?.c, cfg.fn?.()]);",
+     "output": "[ 3000, 0, 'x', '', undefined, undefined ]",
+     "gotcha": "Mixing `??` with `||` or `&&` without parentheses is a SyntaxError."
+    },
+    {
+     "id": "types-symbol-and-bigint",
+     "title": "Symbol and BigInt",
+     "kind": "concept",
+     "bullets": [
+      "`Symbol()` is always unique. Used for hidden keys and well-known hooks (`Symbol.iterator`).",
+      "`BigInt` (`10n`) has arbitrary size but cannot mix with numbers."
+     ],
+     "code": "const s1 = Symbol('id'), s2 = Symbol('id');\nconsole.log(s1 === s2, 2n ** 64n, typeof 1n, 1n + 1n);\ntry {\n  1n + 1;\n} catch (e) {\n  console.log(e.name);\n}",
+     "output": "false 18446744073709551616n bigint 2n\nTypeError"
+    },
+    {
+     "id": "types-explicit-conversions",
+     "title": "Explicit conversions",
+     "kind": "concept",
+     "bullets": [
+      "`String(x)`, `Number(x)`, `Boolean(x)` convert without `new`.",
+      "Objects convert via `valueOf` / `toString` (or `Symbol.toPrimitive`)."
+     ],
+     "code": "console.log(String(null), String([1, 2]), String({}), Number([]), Number([5]), Number({}), Boolean('false'));",
+     "output": "null 1,2 [object Object] 0 5 NaN true"
+    }
+   ]
+  },
+  {
+   "id": "fn",
+   "title": "Functions",
+   "icon": "function-square",
+   "cards": [
+    {
+     "id": "fn-declaration-expression-arrow",
+     "title": "Declaration, expression, arrow",
+     "kind": "concept",
+     "bullets": [
+      "Declaration: hoisted with body. Expression: only after its line runs.",
+      "Arrow: short syntax, no own `this`, `arguments` or `new`.",
+      "Functions are first-class values: pass, return, store."
+     ],
+     "code": "console.log(typeof hoisted, typeof expr);\nfunction hoisted() {}\nvar expr = () => {};",
+     "output": "function undefined",
+     "note": "js-functions"
+    },
+    {
+     "id": "fn-arrow-function-limits",
+     "title": "Arrow function limits",
+     "kind": "concept",
+     "bullets": [
+      "No own `this`, `arguments`, `super`.",
+      "Cannot be called with `new`.",
+      "No `prototype` property.",
+      "Returning an object literal needs parentheses: `() => ({ a: 1 })`."
+     ],
+     "code": "const A = () => {};\ntry {\n  new A();\n} catch (e) {\n  console.log(e.name + ': ' + e.message);\n}\nconsole.log((() => { a: 1 })(), (() => ({ a: 1 }))());",
+     "output": "TypeError: A is not a constructor\nundefined { a: 1 }",
+     "gotcha": "`() => { a: 1 }` is a block with a label, so it returns `undefined`."
+    },
+    {
+     "id": "fn-default-rest-spread",
+     "title": "Default, rest, spread",
+     "kind": "concept",
+     "bullets": [
+      "Defaults run at call time and can use earlier params.",
+      "Rest `...args` is a real array. Spread `...arr` expands.",
+      "Defaults apply for `undefined`, not for `null`."
+     ],
+     "code": "function f(a, b = a * 2, ...rest) {\n  return [a, b, rest.length];\n}\nconsole.log(f(1), f(1, null, 7, 8), Math.max(...[3, 9, 2]));",
+     "output": "[ 1, 2, 0 ] [ 1, null, 2 ] 9"
+    },
+    {
+     "id": "fn-arguments-object",
+     "title": "arguments object",
+     "kind": "concept",
+     "bullets": [
+      "Array-like (index and `length`) but not an array. Not available in arrows.",
+      "Prefer rest parameters."
+     ],
+     "code": "function f() {\n  return [arguments.length, Array.isArray(arguments), Array.from(arguments)];\n}\nconsole.log(f(1, 2));",
+     "output": "[ 2, false, [ 1, 2 ] ]"
+    },
+    {
+     "id": "fn-iife",
+     "title": "IIFE",
+     "kind": "concept",
+     "bullets": [
+      "Runs immediately and creates a private scope: `(function () { ... })()`.",
+      "Old way to avoid globals and fix `var` loops. Modules replace it today."
+     ],
+     "code": "(function () {\n  var secret = 1;\n})();\nconsole.log(typeof secret);",
+     "output": "undefined"
+    },
+    {
+     "id": "fn-higher-order-functions",
+     "title": "Higher-order functions",
+     "kind": "concept",
+     "bullets": [
+      "`map` transforms, `filter` selects, `reduce` folds to one value.",
+      "A callback is a function passed to be called later."
+     ],
+     "code": "const nums = [1, 2, 3, 4];\nconsole.log(\n  nums.filter(n => n % 2).map(n => n * 10),\n  nums.reduce((s, n) => s + n, 0)\n);",
+     "output": "[ 10, 30 ] 10",
+     "gotcha": "`reduce` without an initial value on an empty array throws `TypeError`. `['1','2','3'].map(parseInt)` gives `[1, NaN, NaN]` because `map` passes the index as radix.",
+     "note": "js-functions"
+    },
+    {
+     "id": "fn-currying-and-partial-application",
+     "title": "Currying and partial application",
+     "kind": "concept",
+     "bullets": [
+      "Currying: `f(a, b, c)` becomes `f(a)(b)(c)`. Built on closures.",
+      "`bind` gives partial application: `f.bind(null, a)`."
+     ],
+     "code": "const add = a => b => c => a + b + c;\nconst add5 = add(2)(3);\nconsole.log(add(1)(2)(3), add5(10));",
+     "output": "6 15"
+    },
+    {
+     "id": "fn-memoization",
+     "title": "Memoization",
+     "kind": "concept",
+     "bullets": [
+      "Cache results by argument. Only safe for pure functions.",
+      "Use a `Map` and key by a stable string if there are several arguments."
+     ],
+     "code": "let calls = 0;\nconst memo = fn => {\n  const cache = new Map();\n  return n => {\n    if (!cache.has(n)) cache.set(n, fn(n));\n    return cache.get(n);\n  };\n};\nconst sq = memo(n => { calls++; return n * n; });\nsq(4); sq(4); sq(5);\nconsole.log(calls);",
+     "output": "2"
+    },
+    {
+     "id": "fn-debounce-vs-throttle",
+     "title": "Debounce vs throttle",
+     "kind": "concept",
+     "bullets": [
+      "Debounce: run once after calls stop for N ms (search box).",
+      "Throttle: run at most once every N ms (scroll, resize).",
+      "Both rely on closures and `setTimeout`."
+     ],
+     "code": "const debounce = (fn, ms) => {\n  let t;\n  return (...a) => {\n    clearTimeout(t);\n    t = setTimeout(() => fn(...a), ms);\n  };\n};\nconst log = debounce(v => console.log('called with', v), 50);\nlog(1); log(2); log(3);",
+     "output": "called with 3"
+    },
+    {
+     "id": "fn-function-name-length-recursion",
+     "title": "Function name, length, recursion",
+     "kind": "concept",
+     "bullets": [
+      "`fn.length` counts params before the first default or rest. `fn.name` is the binding name.",
+      "No guaranteed tail-call optimization (only Safari), so deep recursion overflows the stack."
+     ],
+     "code": "function f(a, b = 1, ...c) {}\nconst fact = n => (n <= 1 ? 1 : n * fact(n - 1));\nfunction inf() { inf(); }\ntry { inf(); } catch (e) { console.log(e.name); }\nconsole.log([f.length, f.name, (() => {}).name], fact(5));",
+     "output": "RangeError\n[ 1, 'f', '' ] 120"
+    }
+   ]
+  },
+  {
+   "id": "closure",
+   "title": "Closures",
+   "icon": "lock",
+   "cards": [
+    {
+     "id": "closure-what-a-closure-is",
+     "title": "What a closure is",
+     "kind": "concept",
+     "bullets": [
+      "A function plus the variables of the scope where it was created.",
+      "Those variables stay alive after the outer function returns.",
+      "Each call of the outer function makes a new, separate set."
+     ],
+     "code": "function counter() {\n  let c = 0;\n  return () => ++c;\n}\nconst a = counter(), b = counter();\nconsole.log(a(), a(), b());",
+     "output": "1 2 1",
+     "gotcha": "Closures keep a live reference to the variable, not a copy of its value.",
+     "note": "js-closures"
+    },
+    {
+     "id": "closure-closure-in-loops-with-settimeout",
+     "title": "Closure in loops with setTimeout",
+     "kind": "puzzle",
+     "bullets": [
+      "`var` shares one `i`, so callbacks see its final value.",
+      "Fixes: use `let`, or pass the value in through an IIFE."
+     ],
+     "code": "for (var i = 0; i < 3; i++) setTimeout(() => console.log('var', i), 0);\nfor (let j = 0; j < 3; j++) setTimeout(() => console.log('let', j), 0);\nfor (var k = 0; k < 3; k++) (function (n) { setTimeout(() => console.log('iife', n), 0); })(k);",
+     "output": "var 3\nvar 3\nvar 3\nlet 0\nlet 1\nlet 2\niife 0\niife 1\niife 2",
+     "why": "Timers run after the loops. The `var` loop left `i` at `3`. `let` and the IIFE each kept their own value. Timers with the same delay run in the order they were created.",
+     "note": "js-closures"
+    },
+    {
+     "id": "closure-private-state-module-pattern",
+     "title": "Private state (module pattern)",
+     "kind": "concept",
+     "bullets": [
+      "Expose methods, hide data in the closure.",
+      "Same idea as private class fields `#x`, but works in old code."
+     ],
+     "code": "function createAccount(balance) {\n  return {\n    deposit(n) { balance += n; return balance; },\n    get balance() { return balance; },\n  };\n}\nconst acc = createAccount(10);\nacc.deposit(5);\nacc.balance = 999;\nconsole.log(acc.balance);",
+     "output": "15"
+    },
+    {
+     "id": "closure-once-and-function-factories",
+     "title": "once() and function factories",
+     "kind": "concept",
+     "bullets": [
+      "A closure remembers state between calls: `once`, `memoize`, counters, rate limiters."
+     ],
+     "code": "const once = fn => {\n  let done = false, result;\n  return (...a) => (done ? result : ((done = true), (result = fn(...a))));\n};\nconst init = once(() => { console.log('init'); return 42; });\nconsole.log(init(), init());",
+     "output": "init\n42 42"
+    },
+    {
+     "id": "closure-captured-variable-not-value",
+     "title": "Captured variable, not value",
+     "kind": "puzzle",
+     "bullets": [
+      "The closure reads the variable when it runs."
+     ],
+     "code": "let n = 1;\nconst show = () => n;\nn = 2;\nconsole.log(show());",
+     "output": "2",
+     "why": "`show` closes over the variable `n`, which is `2` by the time it runs."
+    },
+    {
+     "id": "closure-closures-and-memory",
+     "title": "Closures and memory",
+     "kind": "concept",
+     "bullets": [
+      "Anything a live closure references cannot be garbage collected.",
+      "Leaks come from long-lived closures holding big objects: forgotten event listeners, intervals, caches, detached DOM nodes.",
+      "Fix: remove listeners, `clearInterval`, drop references (`x = null`), use `WeakMap` for caches keyed by objects."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "this",
+   "title": "this",
+   "icon": "target",
+   "cards": [
+    {
+     "id": "this-the-four-rules",
+     "title": "The four rules",
+     "kind": "concept",
+     "bullets": [
+      "`this` is set at call time. Priority: `new`, then `call/apply/bind`, then `obj.fn()`, then plain call.",
+      "Plain call: `undefined` in strict mode and modules, global object otherwise.",
+      "Arrow functions have no rule: they use the outer `this`."
+     ],
+     "code": "'use strict';\nfunction show() { return this && this.name; }\nconst obj = { name: 'obj', show };\nconsole.log(obj.show(), show(), show.call({ name: 'called' }), new show() instanceof show);",
+     "output": "obj undefined called true",
+     "note": "js-this"
+    },
+    {
+     "id": "this-losing-this",
+     "title": "Losing this",
+     "kind": "puzzle",
+     "bullets": [
+      "Extracting a method makes it a plain call.",
+      "Same when you pass a method as a callback: `setTimeout(obj.method)`.",
+      "Fix: `bind`, an arrow wrapper, or an arrow class field."
+     ],
+     "code": "'use strict';\nconst obj = {\n  name: 'A',\n  hi() { return this && this.name; },\n};\nconst f = obj.hi;\nconsole.log(obj.hi(), f(), obj.hi.bind(obj)());",
+     "output": "A undefined A",
+     "why": "`obj.hi()` has `obj` before the dot. `f()` is a plain call, so `this` is `undefined` in strict mode.",
+     "note": "js-this"
+    },
+    {
+     "id": "this-arrow-this-inside-methods",
+     "title": "Arrow this inside methods",
+     "kind": "puzzle",
+     "bullets": [
+      "An arrow takes `this` from where it is written.",
+      "Good for callbacks inside methods. Bad as an object method itself (`this` is the outer scope)."
+     ],
+     "code": "'use strict';\nconst team = {\n  name: 'T',\n  members: ['a', 'b'],\n  list() { return this.members.map(m => m + '@' + this.name); },\n  listBad() { return this.members.map(function (m) { return m + '@' + (this && this.name); }); },\n};\nconsole.log(team.list(), team.listBad());",
+     "output": "[ 'a@T', 'b@T' ] [ 'a@undefined', 'b@undefined' ]",
+     "why": "The arrow keeps `list`'s `this`. The regular callback is a plain call, so its `this` is `undefined`.",
+     "note": "js-this"
+    },
+    {
+     "id": "this-call-apply-bind",
+     "title": "call, apply, bind",
+     "kind": "concept",
+     "bullets": [
+      "`call(ctx, a, b)` and `apply(ctx, [a, b])` run now. `bind(ctx, ...)` returns a new function.",
+      "Mnemonic: **a**pply = **a**rray.",
+      "A bound function's `this` cannot be changed again."
+     ],
+     "code": "'use strict';\nfunction who(g) { return g + ' ' + this.name; }\nconst p = { name: 'P' };\nconsole.log(who.call(p, 'hi'), who.apply(p, ['yo']));\nconst b = who.bind(p);\nconsole.log(b('hey'), b.call({ name: 'Q' }, 'hey'));",
+     "output": "hi P yo P\nhey P hey P",
+     "note": "js-this"
+    },
+    {
+     "id": "this-bind-partial-application",
+     "title": "bind: partial application",
+     "kind": "concept",
+     "bullets": [
+      "`bind(ctx, ...args)` pre-fills leading arguments.",
+      "Bound functions get the name `bound fn` and a reduced `length`."
+     ],
+     "code": "function add(a, b) { return a + b; }\nconst add2 = add.bind(null, 2);\nconsole.log(add2(5), add2.name, add2.length);",
+     "output": "7 bound add 1"
+    },
+    {
+     "id": "this-this-in-classes",
+     "title": "this in classes",
+     "kind": "concept",
+     "bullets": [
+      "Class bodies are strict: an extracted method has `this === undefined`.",
+      "Bind in the constructor or use an arrow class field for handlers (React pattern)."
+     ],
+     "code": "class Btn {\n  label = 'ok';\n  h = () => this.label;\n  m() { return this.label; }\n}\nconst { h, m } = new Btn();\ntry { m(); } catch (e) { console.log(e.name); }\nconsole.log(h());",
+     "output": "TypeError\nok",
+     "gotcha": "Arrow fields create a new function per instance, so they cost more memory than prototype methods."
+    },
+    {
+     "id": "this-this-in-dom-and-timers",
+     "title": "this in DOM and timers",
+     "kind": "concept",
+     "bullets": [
+      "DOM handler (regular function): `this` is the element. Arrow: outer `this`.",
+      "`setTimeout(fn)`: plain call (browser: `window`, Node: the Timeout object).",
+      "Prefer `event.currentTarget` over `this` in handlers."
+     ]
+    },
+    {
+     "id": "this-new-and-constructor-return-values",
+     "title": "new and constructor return values",
+     "kind": "concept",
+     "bullets": [
+      "`new F()`: create object, link prototype, run `F` with `this`, return it.",
+      "If `F` returns an object, that object wins. Returning a primitive is ignored."
+     ],
+     "code": "function A() { this.x = 1; return { y: 2 }; }\nfunction B() { this.x = 1; return 5; }\nconsole.log(new A(), new B());",
+     "output": "{ y: 2 } B { x: 1 }",
+     "note": "js-prototypes"
+    }
+   ]
+  },
+  {
+   "id": "proto",
+   "title": "Prototypes and classes",
+   "icon": "git-branch",
+   "cards": [
+    {
+     "id": "proto-prototype-chain",
+     "title": "Prototype chain",
+     "kind": "concept",
+     "bullets": [
+      "Every object links to a prototype. Missing properties are looked up along the chain until `null`.",
+      "Methods on a prototype are shared by all instances."
+     ],
+     "code": "function Dog(n) { this.n = n; }\nDog.prototype.bark = function () { return this.n + ' woof'; };\nconst d = new Dog('Rex');\nconsole.log(d.bark(), Object.hasOwn(d, 'bark'), 'bark' in d, Object.getPrototypeOf(d) === Dog.prototype);",
+     "output": "Rex woof false true true",
+     "note": "js-prototypes"
+    },
+    {
+     "id": "proto-proto-vs-prototype",
+     "title": "__proto__ vs prototype",
+     "kind": "concept",
+     "bullets": [
+      "`prototype`: property of constructor functions, becomes the instance link.",
+      "`__proto__` / `Object.getPrototypeOf(x)`: the actual link of any object.",
+      "`Object.setPrototypeOf` is slow, prefer `Object.create`."
+     ],
+     "code": "function F() {}\nconst f = new F();\nconsole.log(f.__proto__ === F.prototype, F.__proto__ === Function.prototype, Object.getPrototypeOf(Object.prototype));",
+     "output": "true true null"
+    },
+    {
+     "id": "proto-class-is-syntax-over-prototypes",
+     "title": "class is syntax over prototypes",
+     "kind": "concept",
+     "bullets": [
+      "`typeof class` is `\"function\"`. Methods live on `Class.prototype` and are non-enumerable.",
+      "Classes are in the TDZ before their declaration and always strict."
+     ],
+     "code": "try { new K(); } catch (e) { console.log(e.name); }\nclass K { m() {} }\nconsole.log(typeof K, Object.keys(K.prototype), typeof K.prototype.m);",
+     "output": "ReferenceError\nfunction [] function",
+     "note": "js-prototypes"
+    },
+    {
+     "id": "proto-extends-and-super",
+     "title": "extends and super",
+     "kind": "concept",
+     "bullets": [
+      "`extends` links `B.prototype` to `A.prototype` and `B` to `A`.",
+      "In a subclass constructor, call `super()` before touching `this`.",
+      "`super.method()` calls the parent version."
+     ],
+     "code": "class A { hi() { return 'A'; } }\nclass B extends A { hi() { return super.hi() + 'B'; } }\nconsole.log(new B().hi(), Object.getPrototypeOf(B) === A);\nclass C extends A { constructor() { try { this.x = 1; } catch (e) { console.log(e.name); } super(); } }\nnew C();",
+     "output": "AB true\nReferenceError"
+    },
+    {
+     "id": "proto-static-getters-private-fields",
+     "title": "static, getters, private fields",
+     "kind": "concept",
+     "bullets": [
+      "`static` members belong to the class. `#x` is truly private (not on the object).",
+      "Getters and setters run code on property access."
+     ],
+     "code": "class C {\n  static count = 0;\n  #secret = 1;\n  static inc() { return ++C.count; }\n  get s() { return this.#secret; }\n}\nconsole.log(C.inc(), new C().s, new C().secret, Object.keys(new C()));",
+     "output": "1 1 undefined []"
+    },
+    {
+     "id": "proto-instanceof-and-null-prototype-objects",
+     "title": "instanceof and null-prototype objects",
+     "kind": "concept",
+     "bullets": [
+      "`a instanceof F` checks if `F.prototype` is in a's chain.",
+      "`Object.create(null)` makes a dictionary with no inherited keys (safe from `toString`, `__proto__` keys)."
+     ],
+     "code": "const o = Object.create(null);\nconsole.log('toString' in o, o instanceof Object, Object.getPrototypeOf(o));",
+     "output": "false false null"
+    },
+    {
+     "id": "proto-own-vs-inherited-shadowing",
+     "title": "Own vs inherited, shadowing",
+     "kind": "concept",
+     "bullets": [
+      "`Object.hasOwn(o, k)` is own only. `k in o` and `for...in` include inherited.",
+      "Assigning always writes on the object itself and shadows the prototype value."
+     ],
+     "code": "const a = { x: 1 };\nconst b = Object.create(a);\nb.x = 5;\nb.y = 2;\nconsole.log(a.x, b.x, Object.keys(b));\nfor (const k in b) console.log(k);",
+     "output": "1 5 [ 'x', 'y' ]\nx\ny",
+     "note": "js-prototypes"
+    },
+    {
+     "id": "proto-shared-mutable-prototype-data",
+     "title": "Shared mutable prototype data",
+     "kind": "puzzle",
+     "bullets": [
+      "Objects or arrays on the prototype are shared by every instance.",
+      "Create per-instance data in the constructor."
+     ],
+     "code": "function C() {}\nC.prototype.list = [];\nconst c1 = new C(), c2 = new C();\nc1.list.push(1);\nconsole.log(c2.list, c1.list === c2.list);",
+     "output": "[ 1 ] true",
+     "why": "There is one array on the prototype. Pushing through `c1` changes what `c2` sees."
+    },
+    {
+     "id": "proto-composition-and-mixins",
+     "title": "Composition and mixins",
+     "kind": "concept",
+     "bullets": [
+      "JS has single inheritance only. Mix behaviour in with `Object.assign(Class.prototype, mixin)` or compose with factory functions.",
+      "Prefer composition over deep class trees."
+     ],
+     "code": "const canFly = { fly() { return 'fly'; } };\nclass Bird {}\nObject.assign(Bird.prototype, canFly);\nconsole.log(new Bird().fly());",
+     "output": "fly"
+    },
+    {
+     "id": "proto-getters-setters-defineproperty",
+     "title": "Getters, setters, defineProperty",
+     "kind": "concept",
+     "bullets": [
+      "Accessors look like properties but run functions.",
+      "`Object.defineProperty` controls `writable`, `enumerable`, `configurable` (all default to `false`)."
+     ],
+     "code": "const o = { _v: 1, get v() { return this._v; }, set v(x) { this._v = x * 2; } };\no.v = 5;\nObject.defineProperty(o, 'id', { value: 7 });\nconsole.log(o.v, Object.keys(o), o.id);",
+     "output": "10 [ '_v', 'v' ] 7"
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "title": "Objects, arrays, collections",
+   "icon": "layers",
+   "cards": [
+    {
+     "id": "data-destructuring-and-spread",
+     "title": "Destructuring and spread",
+     "kind": "concept",
+     "bullets": [
+      "Defaults apply when the value is `undefined`. Nested patterns and renaming work: `{ a: x }`.",
+      "Rest must be last."
+     ],
+     "code": "const { a, b: { c = 5 } = {}, ...rest } = { a: 1, x: 9, y: 8 };\nconst [p, , q = 7] = [1, 2];\nconsole.log(a, c, rest, p, q);",
+     "output": "1 5 { x: 9, y: 8 } 1 7"
+    },
+    {
+     "id": "data-object-utilities",
+     "title": "Object utilities",
+     "kind": "concept",
+     "bullets": [
+      "`keys`, `values`, `entries`, `fromEntries`, `assign`, `hasOwn`.",
+      "Only own, enumerable, string keys are listed."
+     ],
+     "code": "console.log(Object.entries({ a: 1, b: 2 }).map(([k, v]) => [k, v * 2]), Object.fromEntries([[\"x\", 1]]));",
+     "output": "[ [ 'a', 2 ], [ 'b', 4 ] ] { x: 1 }"
+    },
+    {
+     "id": "data-property-order",
+     "title": "Property order",
+     "kind": "puzzle",
+     "bullets": [
+      "Integer-like keys first in ascending order, then string keys in insertion order, then symbols."
+     ],
+     "code": "console.log(Object.keys({ b: 1, 2: 1, a: 1, 1: 1 }));",
+     "output": "[ '1', '2', 'b', 'a' ]",
+     "why": "Integer keys are sorted first (`1`, `2`), then `b` and `a` keep insertion order."
+    },
+    {
+     "id": "data-freeze-seal-preventextensions",
+     "title": "freeze, seal, preventExtensions",
+     "kind": "concept",
+     "bullets": [
+      "`freeze`: no add, delete or change. `seal`: change allowed, no add or delete. `preventExtensions`: no add.",
+      "All are shallow. Strict mode throws, sloppy mode ignores."
+     ],
+     "code": "'use strict';\nconst o = Object.seal({ a: 1 });\no.a = 2;\ntry { o.b = 3; } catch (e) { console.log(e.name); }\ntry { delete o.a; } catch (e) { console.log(e.name); }\nconsole.log(o);",
+     "output": "TypeError\nTypeError\n{ a: 2 }"
+    },
+    {
+     "id": "data-for-in-vs-for-of-vs-foreach",
+     "title": "for...in vs for...of vs forEach",
+     "kind": "concept",
+     "bullets": [
+      "`for...in`: enumerable string keys including inherited. Avoid on arrays.",
+      "`for...of`: iterates values of any iterable.",
+      "`forEach` ignores `await` and cannot `break`."
+     ],
+     "code": "const arr = ['a', 'b'];\narr.extra = 1;\nfor (const i in arr) console.log('in', i);\nfor (const v of arr) console.log('of', v);",
+     "output": "in 0\nin 1\nin extra\nof a\nof b"
+    },
+    {
+     "id": "data-array-method-cheat",
+     "title": "Array method cheat",
+     "kind": "concept",
+     "bullets": [
+      "`map`, `filter`, `reduce`, `find`, `findLast`, `some`, `every`, `flat`, `flatMap`, `at`.",
+      "`find` returns the item or `undefined`. `filter` returns an array."
+     ],
+     "code": "const a = [1, [2, [3]], 4];\nconsole.log(a.flat(), a.flat(Infinity), [1, 2, 3].at(-1), [1, 2, 3].some(n => n > 2), [1, 2, 3].every(n => n > 2), [[1], [2]].flatMap(x => x));",
+     "output": "[ 1, 2, [ 3 ], 4 ] [ 1, 2, 3, 4 ] 3 true false [ 1, 2 ]"
+    },
+    {
+     "id": "data-sort-pitfalls",
+     "title": "sort() pitfalls",
+     "kind": "puzzle",
+     "bullets": [
+      "Default `sort` compares as strings and mutates the array.",
+      "Numbers need `(a, b) => a - b`.",
+      "`toSorted`, `toReversed`, `toSpliced` return copies."
+     ],
+     "code": "const a = [10, 9, 1];\nconsole.log([...a].sort(), [...a].sort((x, y) => x - y), a.toSorted(), a);",
+     "output": "[ 1, 10, 9 ] [ 1, 9, 10 ] [ 1, 10, 9 ] [ 10, 9, 1 ]",
+     "why": "Default sort compares strings, so `'10' < '9'`. A comparator fixes it. `toSorted` leaves `a` unchanged."
+    },
+    {
+     "id": "data-mutating-vs-non-mutating",
+     "title": "Mutating vs non-mutating",
+     "kind": "concept",
+     "bullets": [
+      "Mutate: `push pop shift unshift splice sort reverse fill`.",
+      "Copy: `map filter slice concat flat toSorted toReversed with`.",
+      "React state needs the copying ones."
+     ],
+     "code": "const a = [1, 2, 3, 4];\nconst s = a.slice(1, 3);\nconst r = a.splice(1, 2);\nconsole.log(s, r, a);",
+     "output": "[ 2, 3 ] [ 2, 3 ] [ 1, 4 ]"
+    },
+    {
+     "id": "data-holes-includes-indexof",
+     "title": "Holes, includes, indexOf",
+     "kind": "concept",
+     "bullets": [
+      "`[1,,3]` has a hole: `length` 3 but index 1 does not exist.",
+      "`includes` finds `NaN`, `indexOf` does not.",
+      "`Array(3)` is all holes. Use `Array.from({ length: 3 }, (_, i) => i)`."
+     ],
+     "code": "const a = [1, , 3];\nconsole.log(a.length, 1 in a, [NaN].includes(NaN), [NaN].indexOf(NaN), Array(3).fill(0), Array.from({ length: 3 }, (_, i) => i));",
+     "output": "3 false true -1 [ 0, 0, 0 ] [ 0, 1, 2 ]"
+    },
+    {
+     "id": "data-map-set-weakmap",
+     "title": "Map, Set, WeakMap",
+     "kind": "concept",
+     "bullets": [
+      "`Map`: any key type, insertion order, `size`. `Set`: unique values.",
+      "`WeakMap` / `WeakSet`: object keys only, do not stop garbage collection, not iterable.",
+      "Use `Map` instead of objects for dynamic keys."
+     ],
+     "code": "const s = new Set([1, 1, 2]);\nconst m = new Map([[{}, 'obj'], ['k', 1]]);\nconsole.log(s.size, [...s], m.size, new Set('hello').size);",
+     "output": "2 [ 1, 2 ] 2 4"
+    },
+    {
+     "id": "data-json-pitfalls",
+     "title": "JSON pitfalls",
+     "kind": "concept",
+     "bullets": [
+      "`stringify` drops `undefined` and functions in objects, turns them into `null` in arrays, and turns `NaN` into `null`.",
+      "Dates become strings. `Map`, `Set` become `{}`. Circular references throw."
+     ],
+     "code": "console.log(JSON.stringify({ a: undefined, b: () => 1, c: NaN, d: new Date(0), e: [undefined] }), JSON.stringify(new Map([[1, 2]])));",
+     "output": "{\"c\":null,\"d\":\"1970-01-01T00:00:00.000Z\",\"e\":[null]} {}"
+    }
+   ]
+  },
+  {
+   "id": "loop",
+   "title": "Event loop and timers",
+   "icon": "refresh-cw",
+   "cards": [
+    {
+     "id": "loop-the-model",
+     "title": "The model",
+     "kind": "concept",
+     "bullets": [
+      "One call stack. Timers, network, I/O are handled by the host (browser Web APIs or Node libuv).",
+      "Finished work queues a callback. The loop moves it onto the stack only when the stack is empty.",
+      "Two queues: **microtasks** (promises, `queueMicrotask`, `await`) and **macrotasks** (timers, I/O, UI events)."
+     ],
+     "note": "js-event-loop"
+    },
+    {
+     "id": "loop-order-of-a-loop-turn",
+     "title": "Order of a loop turn",
+     "kind": "concept",
+     "bullets": [
+      "Run sync code, drain ALL microtasks, run ONE macrotask, drain microtasks, (render), repeat.",
+      "Microtasks added by microtasks run in the same drain."
+     ],
+     "code": "console.log('1 sync');\nsetTimeout(() => console.log('4 timeout'), 0);\nPromise.resolve().then(() => console.log('3 promise'));\nqueueMicrotask(() => console.log('3 microtask'));\nconsole.log('2 sync');",
+     "output": "1 sync\n2 sync\n3 promise\n3 microtask\n4 timeout",
+     "note": "js-event-loop"
+    },
+    {
+     "id": "loop-settimeout-0-is-not-now",
+     "title": "setTimeout 0 is not now",
+     "kind": "concept",
+     "bullets": [
+      "The delay is a minimum. Callbacks wait for the stack and all microtasks.",
+      "Browsers clamp nested timers to about 4 ms. Node treats 0 as 1."
+     ],
+     "code": "const s = Date.now();\nsetTimeout(() => console.log(Date.now() - s >= 50), 0);\nwhile (Date.now() - s < 50) {}",
+     "output": "true"
+    },
+    {
+     "id": "loop-microtask-starvation",
+     "title": "Microtask starvation",
+     "kind": "concept",
+     "bullets": [
+      "An endless chain of microtasks blocks timers, I/O and rendering.",
+      "A long sync loop blocks everything too. Split work into chunks with `setTimeout`, or use a Web Worker."
+     ],
+     "gotcha": "`while (true) Promise.resolve().then(...)` style recursion can freeze the page."
+    },
+    {
+     "id": "loop-process-nexttick-and-setimmediate-node",
+     "title": "process.nextTick and setImmediate (Node)",
+     "kind": "concept",
+     "bullets": [
+      "`process.nextTick` runs before promise microtasks.",
+      "`setImmediate` runs in the check phase after I/O. Its order vs `setTimeout(0)` from the main module is not guaranteed."
+     ],
+     "code": "Promise.resolve().then(() => console.log('promise'));\nprocess.nextTick(() => console.log('tick'));\nconsole.log('sync');",
+     "output": "sync\ntick\npromise"
+    },
+    {
+     "id": "loop-timer-ordering",
+     "title": "Timer ordering",
+     "kind": "puzzle",
+     "bullets": [
+      "Timers fire by due time, then by creation order."
+     ],
+     "code": "setTimeout(() => console.log('a'), 10);\nsetTimeout(() => console.log('b'), 0);\nsetTimeout(() => console.log('c'), 5);",
+     "output": "b\nc\na",
+     "why": "Order is by due time: `0` (really 1ms), `5`, `10`, not by creation."
+    },
+    {
+     "id": "loop-setinterval-and-clearinterval",
+     "title": "setInterval and clearInterval",
+     "kind": "concept",
+     "bullets": [
+      "`setInterval` can drift and pile up if the callback is slower than the delay.",
+      "Safer: chain `setTimeout` recursively. Always keep the id to clear."
+     ],
+     "code": "let n = 0;\nconst id = setInterval(() => {\n  console.log('tick', ++n);\n  if (n === 3) clearInterval(id);\n}, 5);",
+     "output": "tick 1\ntick 2\ntick 3"
+    },
+    {
+     "id": "loop-browser-rendering-and-raf",
+     "title": "Browser rendering and rAF",
+     "kind": "concept",
+     "bullets": [
+      "The browser renders between macrotasks, not between microtasks.",
+      "`requestAnimationFrame` runs before the next paint. Use it for animation instead of `setTimeout`."
+     ]
+    },
+    {
+     "id": "loop-blocking-and-workers",
+     "title": "Blocking and Workers",
+     "kind": "concept",
+     "bullets": [
+      "CPU-heavy work on the main thread freezes the UI.",
+      "Web Workers (browser) and `worker_threads` (Node) run JS in parallel and communicate by messages.",
+      "I/O-bound work does not need workers: async APIs already run off the stack."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "promise",
+   "title": "Promises",
+   "icon": "git-merge",
+   "cards": [
+    {
+     "id": "promise-states-and-basics",
+     "title": "States and basics",
+     "kind": "concept",
+     "bullets": [
+      "States: pending, fulfilled, rejected. Once settled it never changes.",
+      "The executor runs synchronously. `then` callbacks always run asynchronously (microtask).",
+      "`then` returns a NEW promise."
+     ],
+     "code": "const p = new Promise((res, rej) => {\n  res(1);\n  res(2);\n  rej(new Error('x'));\n});\np.then(v => console.log(v));",
+     "output": "1",
+     "note": "js-event-loop"
+    },
+    {
+     "id": "promise-chaining-and-return-values",
+     "title": "Chaining and return values",
+     "kind": "concept",
+     "bullets": [
+      "Return a value: next `then` gets it. Return a promise: chain waits for it. Throw: skips to the next `catch`.",
+      "`catch` recovers: what it returns fulfills the chain."
+     ],
+     "code": "Promise.resolve(1)\n  .then(v => v + 1)\n  .then(() => { throw new Error('boom'); })\n  .then(() => console.log('skipped'))\n  .catch(e => { console.log(e.message); return 'recovered'; })\n  .then(console.log);",
+     "output": "boom\nrecovered"
+    },
+    {
+     "id": "promise-catch-and-finally",
+     "title": "catch and finally",
+     "kind": "concept",
+     "bullets": [
+      "`finally(fn)` runs on both outcomes, gets no argument, and passes the original result through.",
+      "A `finally` that throws or returns a rejected promise overrides the result."
+     ],
+     "code": "Promise.reject(new Error('e'))\n  .finally(() => console.log('fin'))\n  .catch(e => console.log('caught', e.message));",
+     "output": "fin\ncaught e"
+    },
+    {
+     "id": "promise-promise-all",
+     "title": "Promise.all",
+     "kind": "concept",
+     "bullets": [
+      "Waits for all, keeps input order. Rejects as soon as ONE rejects (the rest keep running).",
+      "Non-promise values are allowed."
+     ],
+     "code": "Promise.all([1, Promise.resolve(2), new Promise(r => setTimeout(() => r(3), 10))]).then(v => console.log('ok', v));\nPromise.all([1, Promise.reject(new Error('no'))]).catch(e => console.log('fail', e.message));",
+     "output": "fail no\nok [ 1, 2, 3 ]",
+     "gotcha": "`Promise.all([])` resolves immediately with `[]`."
+    },
+    {
+     "id": "promise-promise-allsettled",
+     "title": "Promise.allSettled",
+     "kind": "concept",
+     "bullets": [
+      "Never rejects. Gives `{ status, value | reason }` for each.",
+      "Use when you need every outcome (batch jobs)."
+     ],
+     "code": "Promise.allSettled([Promise.resolve(1), Promise.reject('no')]).then(r => console.log(r));",
+     "output": "[\n  { status: 'fulfilled', value: 1 },\n  { status: 'rejected', reason: 'no' }\n]"
+    },
+    {
+     "id": "promise-promise-race-vs-any",
+     "title": "Promise.race vs any",
+     "kind": "concept",
+     "bullets": [
+      "`race`: first to SETTLE (fulfil or reject) wins.",
+      "`any`: first to FULFIL wins. Rejects with `AggregateError` if all reject."
+     ],
+     "code": "const wait = (ms, v, fail) => new Promise((res, rej) => setTimeout(() => (fail ? rej(new Error(v)) : res(v)), ms));\nPromise.race([wait(20, 'slow'), wait(5, 'fast-fail', true)]).catch(e => console.log('race', e.message));\nPromise.any([wait(20, 'slow'), wait(5, 'fast-fail', true)]).then(v => console.log('any', v));\nPromise.any([wait(5, 'a', true), wait(5, 'b', true)]).catch(e => console.log(e.constructor.name, e.errors.length));",
+     "output": "race fast-fail\nAggregateError 2\nany slow"
+    },
+    {
+     "id": "promise-promise-resolve-and-thenables",
+     "title": "Promise.resolve and thenables",
+     "kind": "concept",
+     "bullets": [
+      "`Promise.resolve(p)` returns `p` itself when `p` is a native promise.",
+      "Any object with a `then` method (a thenable) is adopted."
+     ],
+     "code": "const p = Promise.resolve(1);\nconsole.log(Promise.resolve(p) === p);\nPromise.resolve({ then(r) { r(5); } }).then(console.log);",
+     "output": "true\n5"
+    },
+    {
+     "id": "promise-errors-and-rejections",
+     "title": "Errors and rejections",
+     "kind": "concept",
+     "bullets": [
+      "A throw inside a `then` callback or executor becomes a rejection.",
+      "`try/catch` cannot catch a rejection unless you `await`.",
+      "Always end chains with `catch`. Unhandled rejections crash Node (15+) and fire `unhandledrejection` in browsers."
+     ],
+     "code": "new Promise(() => { throw new Error('in executor'); })\n  .catch(e => console.log('caught:', e.message));",
+     "output": "caught: in executor",
+     "gotcha": "A throw inside a `setTimeout` callback is NOT turned into a rejection."
+    },
+    {
+     "id": "promise-wrapping-callbacks",
+     "title": "Wrapping callbacks",
+     "kind": "concept",
+     "bullets": [
+      "`new Promise` around a callback API. Resolve once.",
+      "Node: `util.promisify(fn)` for `(err, result)` callbacks.",
+      "Anti-pattern: wrapping something that already returns a promise."
+     ],
+     "code": "const wait = ms => new Promise(r => setTimeout(r, ms));\nwait(10).then(() => console.log('waited'));",
+     "output": "waited"
+    },
+    {
+     "id": "promise-sequential-vs-parallel",
+     "title": "Sequential vs parallel",
+     "kind": "concept",
+     "bullets": [
+      "`await a(); await b();` runs one after the other.",
+      "Start both first, then wait: `await Promise.all([a(), b()])`."
+     ],
+     "code": "const wait = ms => new Promise(r => setTimeout(r, ms));\n(async () => {\n  let t = Date.now();\n  await wait(50);\n  await wait(50);\n  const seq = Date.now() - t >= 100;\n  t = Date.now();\n  await Promise.all([wait(50), wait(50)]);\n  const par = Date.now() - t < 90;\n  console.log(seq, par);\n})();",
+     "output": "true true"
+    },
+    {
+     "id": "promise-timeout-with-race-retry",
+     "title": "Timeout with race, retry",
+     "kind": "concept",
+     "bullets": [
+      "Timeout: `Promise.race([task, rejectAfter(ms)])`. The task is NOT cancelled (use `AbortController`).",
+      "Retry: loop with `try/catch` and a growing delay (backoff)."
+     ],
+     "code": "const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);\ntimeout(new Promise(r => setTimeout(r, 100)), 20).catch(e => console.log(e.message));",
+     "output": "timeout"
+    },
+    {
+     "id": "promise-write-a-mini-promise-interview",
+     "title": "Write a mini Promise (interview)",
+     "kind": "concept",
+     "bullets": [
+      "Keep `state`, `value` and a list of callbacks.",
+      "Settle once, run callbacks in a microtask.",
+      "`then` returns a new promise and resolves it with the handler result."
+     ],
+     "code": "class MyPromise {\n  constructor(ex) {\n    this.s = 'pending'; this.v = undefined; this.cbs = [];\n    const settle = (s, v) => {\n      if (this.s !== 'pending') return;\n      this.s = s; this.v = v;\n      queueMicrotask(() => this.cbs.forEach(f => f()));\n    };\n    ex(v => settle('fulfilled', v), e => settle('rejected', e));\n  }\n  then(onF, onR) {\n    return new MyPromise((res, rej) => {\n      const run = () => {\n        try {\n          if (this.s === 'fulfilled') res(onF ? onF(this.v) : this.v);\n          else onR ? res(onR(this.v)) : rej(this.v);\n        } catch (e) { rej(e); }\n      };\n      this.s === 'pending' ? this.cbs.push(run) : queueMicrotask(run);\n    });\n  }\n}\nnew MyPromise(r => setTimeout(() => r(1), 10)).then(v => v + 1).then(v => console.log(v));",
+     "output": "2",
+     "gotcha": "Simplified: it does not unwrap returned promises or thenables like the real one."
+    }
+   ]
+  },
+  {
+   "id": "async",
+   "title": "async / await",
+   "icon": "timer",
+   "cards": [
+    {
+     "id": "async-async-functions-return-promises",
+     "title": "async functions return promises",
+     "kind": "concept",
+     "bullets": [
+      "`async` always returns a promise. A thrown error becomes a rejection.",
+      "`await x` pauses only that function. The rest of the program keeps running."
+     ],
+     "code": "async function f() { return 1; }\nconsole.log(f() instanceof Promise);\nf().then(console.log);",
+     "output": "true\n1"
+    },
+    {
+     "id": "async-await-splits-the-function",
+     "title": "await splits the function",
+     "kind": "puzzle",
+     "bullets": [
+      "Code before the first `await` runs synchronously.",
+      "Code after it is a microtask continuation."
+     ],
+     "code": "async function a() {\n  console.log('a start');\n  await b();\n  console.log('a end');\n}\nasync function b() { console.log('b'); }\nconsole.log('start');\na();\nconsole.log('end');",
+     "output": "start\na start\nb\nend\na end",
+     "why": "`a start` and `b` run synchronously. `await` hands control back, so `end` prints before `a end`.",
+     "note": "js-event-loop"
+    },
+    {
+     "id": "async-try-catch-finally-with-await",
+     "title": "try/catch/finally with await",
+     "kind": "concept",
+     "bullets": [
+      "`await` turns a rejection into a throw, so `try/catch` works.",
+      "`finally` runs before the returned value reaches the caller."
+     ],
+     "code": "async function g() {\n  try {\n    await Promise.reject(new Error('x'));\n  } catch (e) {\n    return 'caught ' + e.message;\n  } finally {\n    console.log('finally');\n  }\n}\ng().then(console.log);",
+     "output": "finally\ncaught x"
+    },
+    {
+     "id": "async-return-vs-return-await",
+     "title": "return vs return await",
+     "kind": "concept",
+     "bullets": [
+      "Inside `try`, `return promise` is NOT caught by your `catch`. `return await promise` is.",
+      "Outside `try`, they behave the same (apart from a tick)."
+     ],
+     "code": "async function f() { return Promise.reject(new Error('a')); }\nasync function g() { try { return f(); } catch (e) { return 'caught'; } }\nasync function h() { try { return await f(); } catch (e) { return 'caught'; } }\ng().catch(e => console.log('g', e.message));\nh().then(v => console.log('h', v));",
+     "output": "g a\nh caught"
+    },
+    {
+     "id": "async-loops-and-await",
+     "title": "Loops and await",
+     "kind": "concept",
+     "bullets": [
+      "`forEach(async ...)` does not wait: it fires all callbacks and returns.",
+      "Sequential: `for...of` with `await`. Parallel: `await Promise.all(arr.map(async ...))`."
+     ],
+     "code": "(async () => {\n  [1, 2].forEach(async n => {\n    await null;\n    console.log('forEach', n);\n  });\n  console.log('after forEach');\n})();",
+     "output": "after forEach\nforEach 1\nforEach 2"
+    },
+    {
+     "id": "async-for-await-and-async-generators",
+     "title": "for await and async generators",
+     "kind": "concept",
+     "bullets": [
+      "`for await (const x of iterable)` awaits each item.",
+      "`async function*` yields values over time (streams, pagination)."
+     ],
+     "code": "async function* gen() {\n  yield 1;\n  await null;\n  yield 2;\n}\n(async () => {\n  for await (const v of gen()) console.log(v);\n})();",
+     "output": "1\n2"
+    },
+    {
+     "id": "async-top-level-await-and-promisify",
+     "title": "Top-level await and promisify",
+     "kind": "concept",
+     "bullets": [
+      "ES modules allow `await` at the top level.",
+      "Node: `const { promisify } = require(\"util\")` converts callback APIs."
+     ],
+     "code": "const { promisify } = require('util');\nconst cb = (x, done) => setTimeout(() => done(null, x * 2), 5);\npromisify(cb)(4).then(console.log);",
+     "output": "8"
+    }
+   ]
+  },
+  {
+   "id": "puz",
+   "title": "Output puzzles",
+   "icon": "help-circle",
+   "cards": [
+    {
+     "id": "puz-sync-promise-timeout",
+     "title": "Sync, promise, timeout",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "console.log('1');\nsetTimeout(() => console.log('2'), 0);\nPromise.resolve().then(() => console.log('3'));\nconsole.log('4');",
+     "output": "1\n4\n3\n2",
+     "why": "Sync first (`1`, `4`), then microtask (`3`), then timer (`2`)."
+    },
+    {
+     "id": "puz-timer-inside-promise-promise-inside-time",
+     "title": "Timer inside promise, promise inside timer",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "setTimeout(() => {\n  console.log('t1');\n  Promise.resolve().then(() => console.log('p1'));\n}, 0);\nsetTimeout(() => console.log('t2'), 0);\nPromise.resolve().then(() => {\n  console.log('p2');\n  setTimeout(() => console.log('t3'), 0);\n});",
+     "output": "p2\nt1\np1\nt2\nt3",
+     "why": "Microtask `p2` runs first and queues timer `t3` at the end. Then `t1`, and its microtask `p1` runs before `t2`. `t3` is last."
+    },
+    {
+     "id": "puz-two-async-functions",
+     "title": "Two async functions",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "async function a() {\n  console.log('a1');\n  await b();\n  console.log('a2');\n}\nasync function b() {\n  console.log('b1');\n  await null;\n  console.log('b2');\n}\nconsole.log('s');\na();\nnew Promise(r => {\n  console.log('p1');\n  r();\n}).then(() => console.log('p2'));\nconsole.log('e');",
+     "output": "s\na1\nb1\np1\ne\nb2\np2\na2",
+     "why": "Sync part: `s a1 b1 p1 e`. Microtasks run in the order they were queued: `b2` (queued first), then `p2`, then `a2`, because `a` has to wait for `b()`'s promise to resolve first."
+    },
+    {
+     "id": "puz-interleaved-then-chains",
+     "title": "Interleaved then chains",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "Promise.resolve().then(() => console.log(1)).then(() => console.log(2)).then(() => console.log(3));\nPromise.resolve().then(() => console.log('a')).then(() => console.log('b'));",
+     "output": "1\na\n2\nb\n3",
+     "why": "Each `then` schedules the next one only after it runs, so the two chains alternate."
+    },
+    {
+     "id": "puz-returning-a-promise-costs-extra-ticks",
+     "title": "Returning a promise costs extra ticks",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "Promise.resolve().then(() => {\n  console.log(0);\n  return Promise.resolve(4);\n}).then(r => console.log(r));\nPromise.resolve().then(() => console.log(1)).then(() => console.log(2)).then(() => console.log(3)).then(() => console.log(5));",
+     "output": "0\n1\n2\n3\n4\n5",
+     "why": "Returning a promise from `then` makes the outer chain wait extra microtask ticks (unwrapping it takes about two more), so `4` arrives after `3`."
+    },
+    {
+     "id": "puz-microtasks-vs-timers-in-a-var-loop",
+     "title": "Microtasks vs timers in a var loop",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log('t', i), 0);\n  Promise.resolve().then(() => console.log('p', i));\n}",
+     "output": "p 3\np 3\np 3\nt 3\nt 3\nt 3",
+     "why": "The loop finishes first, so `i` is `3` everywhere. Microtasks run before the timers."
+    },
+    {
+     "id": "puz-same-with-let",
+     "title": "Same with let",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "for (let i = 0; i < 3; i++) {\n  setTimeout(() => console.log('t', i), 0);\n  Promise.resolve().then(() => console.log('p', i));\n}",
+     "output": "p 0\np 1\np 2\nt 0\nt 1\nt 2",
+     "why": "Each iteration has its own `i`. Microtasks still come before timers."
+    },
+    {
+     "id": "puz-iife-with-await",
+     "title": "IIFE with await",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "setTimeout(() => console.log('A'), 0);\nsetTimeout(() => console.log('B'), 0);\n(async () => {\n  console.log('C');\n  await 0;\n  console.log('D');\n})();\nconsole.log('E');",
+     "output": "C\nE\nD\nA\nB",
+     "why": "`C` is sync, then `E`. `D` is a microtask, so it comes before the timers `A` and `B`."
+    },
+    {
+     "id": "puz-executor-is-synchronous",
+     "title": "Executor is synchronous",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "console.log(1);\nnew Promise(r => {\n  console.log(2);\n  r();\n  console.log(3);\n}).then(() => console.log(4));\nconsole.log(5);",
+     "output": "1\n2\n3\n5\n4",
+     "why": "The executor runs immediately, including code after `r()`. Only `then` is deferred."
+    },
+    {
+     "id": "puz-resolve-after-reject",
+     "title": "Resolve after reject",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "new Promise((res, rej) => {\n  rej('r');\n  res('s');\n}).then(v => console.log('then', v)).catch(v => console.log('catch', v));",
+     "output": "catch r",
+     "why": "The first settle wins. The later `res` is ignored."
+    },
+    {
+     "id": "puz-then-with-a-non-function",
+     "title": "then with a non-function",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "Promise.resolve(1).then(2).then(v => console.log(v));",
+     "output": "1",
+     "why": "Non-function handlers are ignored and the value passes through."
+    },
+    {
+     "id": "puz-catch-recovers-the-chain",
+     "title": "catch recovers the chain",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "Promise.reject(1)\n  .catch(v => { console.log('c', v); return v + 1; })\n  .then(v => console.log('t', v))\n  .finally(() => console.log('f'));",
+     "output": "c 1\nt 2\nf",
+     "why": "`catch` returns `2`, which fulfils the chain, so `then` runs next, then `finally`."
+    },
+    {
+     "id": "puz-finally-passes-through",
+     "title": "finally passes through",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "Promise.resolve('x').finally(() => 'ignored').then(console.log);\nPromise.reject(new Error('e')).finally(() => { throw new Error('f'); }).catch(e => console.log(e.message));",
+     "output": "f\nx",
+     "why": "`finally` waits for its callback and then restores the original value, which costs extra microtask ticks, so the chain that throws prints first. A throw in `finally` replaces the result. Its return value is ignored."
+    },
+    {
+     "id": "puz-all-vs-race-values",
+     "title": "all vs race values",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "const wait = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));\nPromise.all([wait(30, 'a'), wait(10, 'b')]).then(console.log);\nPromise.race([wait(30, 'a'), wait(10, 'b')]).then(console.log);",
+     "output": "b\n[ 'a', 'b' ]",
+     "why": "`race` resolves at 10ms with `b`. `all` waits for 30ms and keeps input order."
+    },
+    {
+     "id": "puz-await-a-plain-value",
+     "title": "await a plain value",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "(async () => {\n  console.log(await 1);\n  console.log(await Promise.resolve(2));\n})();\nconsole.log(0);",
+     "output": "0\n1\n2",
+     "why": "`0` is printed first because `await` always yields, even for a non-promise."
+    },
+    {
+     "id": "puz-async-return-promise-vs-value",
+     "title": "async return promise vs value",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "async function f1() { return 1; }\nasync function f2() { return Promise.resolve(2); }\nf2().then(console.log);\nf1().then(console.log);\nPromise.resolve().then(() => console.log('x')).then(() => console.log('y')).then(() => console.log('z'));",
+     "output": "1\nx\ny\n2\nz",
+     "why": "`f1` returns a plain value, so its promise is already fulfilled. `f2` returns a promise, which needs extra ticks to unwrap, so `2` comes after `y`."
+    },
+    {
+     "id": "puz-settimeout-extra-arguments",
+     "title": "setTimeout extra arguments",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "setTimeout(console.log, 0, 'a', 'b');",
+     "output": "a b",
+     "why": "Extra arguments after the delay are passed to the callback."
+    },
+    {
+     "id": "puz-interval-and-timeout",
+     "title": "Interval and timeout",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "let n = 0;\nconst id = setInterval(() => {\n  console.log('tick', ++n);\n  if (n === 2) clearInterval(id);\n}, 0);\nsetTimeout(() => console.log('timeout'), 0);",
+     "output": "tick 1\ntimeout\ntick 2",
+     "why": "Both are due at about 1ms. The interval was created first, so `tick 1` goes first. It reschedules after `timeout`."
+    },
+    {
+     "id": "puz-hoisting-function-vs-var",
+     "title": "Hoisting: function vs var",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "console.log(typeof a);\nvar a = function () {};\nfunction a() {}",
+     "output": "function",
+     "why": "Function declarations are hoisted over `var`. The assignment has not run yet at the first line."
+    },
+    {
+     "id": "puz-typeof-typeof",
+     "title": "typeof typeof",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "console.log(typeof typeof 1, typeof [] + typeof {});",
+     "output": "string objectobject",
+     "why": "`typeof 1` is the string `\"number\"`, and `typeof` of a string is `\"string\"`."
+    },
+    {
+     "id": "puz-arrow-returning-an-object",
+     "title": "Arrow returning an object",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "const f = x => { x * 2 };\nconsole.log([1, 2].map(f));",
+     "output": "[ undefined, undefined ]",
+     "why": "Curly braces make a function body with no `return`, so every result is `undefined`."
+    },
+    {
+     "id": "puz-reference-in-a-function",
+     "title": "Reference in a function",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "var a = 1;\nfunction f() {\n  console.log(a);\n  var a = 2;\n}\nf();",
+     "output": "undefined",
+     "why": "Inside `f`, `var a` is hoisted and shadows the outer `a`, but is still `undefined` at that line."
+    },
+    {
+     "id": "puz-map-parseint",
+     "title": "map(parseInt)",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "console.log(['1', '2', '3'].map(parseInt));",
+     "output": "[ 1, NaN, NaN ]",
+     "why": "`map` passes `(value, index)`, so the second argument (radix) is `0`, `1`, `2`. Radix 1 and 2 cannot parse `2` and `3`."
+    },
+    {
+     "id": "puz-equality-of-arrays-and-objects",
+     "title": "Equality of arrays and objects",
+     "kind": "puzzle",
+     "bullets": [],
+     "code": "console.log([1] === [1], { a: 1 } == { a: 1 }, [] == ![], NaN != NaN);",
+     "output": "false false true true",
+     "why": "Objects are compared by reference, so two literals differ. `[] == ![]` is `[] == false`, then `0 == 0`."
+    }
+   ]
+  }
+ ]
+}

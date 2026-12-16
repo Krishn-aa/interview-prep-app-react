@@ -1,0 +1,104 @@
+{
+  "id": "js-variables",
+  "title": "var, let and const",
+  "summary": [
+    "`var` is function-scoped. `let` and `const` are block-scoped.",
+    "`const` fixes the binding, not the value: objects and arrays can still be changed.",
+    "Default to `const`, use `let` when you must reassign, avoid `var`."
+  ],
+  "points": [
+    {
+      "id": "p1",
+      "text": "There are three ways to declare a variable: `var` (old), `let` and `const` (ES6, 2015)."
+    },
+    {
+      "id": "p2",
+      "text": "`var` is **function-scoped**. `let` and `const` are **block-scoped**: they live only inside the nearest `{ }` (if, for, plain block)."
+    },
+    {
+      "id": "p3",
+      "text": "`var` can be redeclared in the same scope. `let` and `const` cannot (SyntaxError)."
+    },
+    {
+      "id": "p4",
+      "text": "`let` can be reassigned. `const` cannot be reassigned and must be given a value when declared."
+    },
+    {
+      "id": "p5",
+      "text": "`const` fixes the **binding**, not the value. A `const` object or array can still be mutated."
+    },
+    {
+      "id": "p6",
+      "text": "In a classic browser script, a top-level `var` becomes a property of `window`. `let` and `const` do not."
+    },
+    {
+      "id": "p7",
+      "text": "All three are hoisted. `var` starts as `undefined`. `let` and `const` stay uninitialized (the temporal dead zone) until their line runs."
+    },
+    {
+      "id": "p8",
+      "text": "In a `for` loop, `let` creates a fresh variable for each iteration. This is why it fixes the classic closure-in-loop bug."
+    },
+    {
+      "id": "p9",
+      "text": "Rule of thumb: `const` by default, `let` when you need to reassign, avoid `var`."
+    }
+  ],
+  "diagrams": [],
+  "puzzles": [
+    {
+      "id": "z1",
+      "title": "Block scope",
+      "code": "if (true) {\n  var a = 1;\n  let b = 2;\n}\nconsole.log(typeof a, typeof b);",
+      "output": "number undefined",
+      "why": "`var a` ignores the block, so `a` is a number. `let b` died with the block, so `b` is not defined and `typeof` gives `'undefined'`."
+    },
+    {
+      "id": "z2",
+      "title": "const is not frozen",
+      "code": "const user = { name: 'A' };\nuser.name = 'B';\ntry {\n  user = {};\n} catch (e) {\n  console.log(e.name);\n}\nconsole.log(user.name);",
+      "output": "TypeError\nB",
+      "why": "Reassigning the binding throws a `TypeError`. Changing a property is fine because the object itself was not replaced."
+    },
+    {
+      "id": "z3",
+      "title": "var hoisting",
+      "code": "console.log(x);\nvar x = 5;\nconsole.log(x);",
+      "output": "undefined\n5",
+      "why": "The declaration is hoisted and set to `undefined`. The assignment happens on its own line."
+    },
+    {
+      "id": "z4",
+      "title": "Temporal dead zone",
+      "code": "try {\n  console.log(y);\n} catch (e) {\n  console.log(e.name);\n}\nlet y = 5;",
+      "output": "ReferenceError",
+      "why": "`let` is hoisted but not initialized. Reading it before its line throws a `ReferenceError`, not `undefined`."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is the difference in scope between `var` and `let`?",
+      "a": "`var` is function-scoped, `let` is block-scoped."
+    },
+    {
+      "q": "Can you change a property of a `const` object?",
+      "a": "Yes. `const` stops reassignment of the variable, not mutation of the object. Use `Object.freeze` to block changes (shallow)."
+    },
+    {
+      "q": "What does `console.log(a); var a = 1;` print, and why?",
+      "a": "`undefined`. `var a` is hoisted and initialized to `undefined`."
+    },
+    {
+      "q": "What does `console.log(b); let b = 1;` do?",
+      "a": "Throws a `ReferenceError`. `b` is in the temporal dead zone until the declaration runs."
+    },
+    {
+      "q": "Why does `let` fix `setTimeout` in a `for` loop?",
+      "a": "`let` makes a new binding per iteration, so each callback keeps its own value. `var` shares one variable."
+    },
+    {
+      "q": "Which should you use by default?",
+      "a": "`const`, then `let` if reassignment is needed. Avoid `var`."
+    }
+  ]
+}
